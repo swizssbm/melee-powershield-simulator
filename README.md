@@ -42,15 +42,15 @@ It follows the game's own rules: hurtboxes for each animation frame, pose blendi
 
 | Check | Result |
 |---|---|
-| Presses against Falco's lasers logged in Dolphin | 220,169 of 220,169 agree |
-| Dashes started on random frames of Falco's jump | 2,208 of 2,209 agree; 11 more were not modelled |
+| Presses against Falco's lasers logged in Dolphin | 220,169 of 220,169 agree, 548 of them after a re-run because the first log stopped too early |
+| Dashes started on random frames of Falco's jump | 2,208 of 2,209 agree; 11 more were not modeled |
 | Normal and Z-powershield presses in 16,909 Slippi replays | 9,115 of 9,115 come out as they did in the match |
 | ADT presses in the same replays | 3,577 of 3,577 |
-| Presses in tournament replays that weren't used to build it | 1,445 of 1,445 |
+| Presses in a separate set of tournament replays | 1,445 of 1,445 |
 | Presses swapped to Z-powershield, then run in Slippi's own playback | 379 of 379 |
 | Presses moved up to 5 frames or changed to ADT, run the same way | 266 of 269. One miss was a bug, since fixed. In the other two, the playback itself didn't follow the match |
 
-It can still be wrong in situations nobody has tested. PK Fire, sausages, Blizzard, Samus's bombs and arrows have only a handful of real presses behind them. If the simulator can't reproduce a real press, the page says "can't say" instead of guessing.
+The replay counts are from after fixing the misses that those same replays turned up, so they show that it fits them, not that it can't miss. It can still be wrong in situations nobody has tested. PK Fire, sausages, Blizzard, Samus's bombs and arrows have only a handful of real presses behind them. If the simulator can't reproduce a real press, the page says "can't say" instead of guessing.
 
 Found a replay where it's wrong? Please open an issue and attach the replay.
 
