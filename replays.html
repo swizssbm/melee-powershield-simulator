@@ -80,7 +80,7 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
   <nav><a href="index.html">Powershield simulator</a></nav>
   <h1>Would Z-Powershield have worked?</h1>
   <p id="bad" role="alert" hidden style="color:var(--hit);font-weight:600;max-width:60ch">The page's other files are missing. If you downloaded it, unpack the whole folder first.</p>
-  <p class="sub">Finds powershield attempts against projectiles in Slippi replays, then plays each one again with a normal press, a Z-powershield, ADT 49 or ADT 94, on the same frame and up to 5 frames earlier or later. Nothing leaves this computer.</p>
+  <p class="sub">Finds powershield attempts against projectiles in Slippi replays, then plays each one again with a normal press, a Z-powershield (ZPS), ADT 49 or ADT 94, on the same frame and up to 5 frames earlier or later. Nothing leaves this computer.</p>
 </header>
 <section class="card">
   <div class="drop"><label class="btn main">Choose a folder<input type="file" id="folder" webkitdirectory multiple></label><label class="btn">Choose replays<input type="file" id="files" accept=".slp" multiple></label><span class="sub">or drop them anywhere on this page</span><button class="btn" id="stop" hidden>Stop</button></div>
@@ -95,11 +95,11 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
   <label>Laser height <select id="fh"></select></label>
   <label>Pressed as <select id="fk"><option value="normal">Normal powershield</option><option value="zps">Z-Powershield</option><option value="adt">Every ADT</option><option value="late">ADT, clicked too late</option><option value="any">Every kind</option><optgroup label="ADT by shield value" id="adts"></optgroup></select></label>
   <label>Result <select id="fr"><option value="failed">Failed</option><option value="worked">Reflected</option><option value="all">Both</option></select></label>
-  <label>Show <select id="fv"><option value="">every answer</option><option value="yes">Z works</option><option value="no">Z fails</option><option value="unsure">can't say for Z</option><option value="a49">ADT 49 works</option><option value="b49">ADT 49 fails</option><option value="a94">ADT 94 works</option><option value="b94">ADT 94 fails</option><option value="other">only other timings work</option><option value="none">nothing works at any timing</option></select></label>
+  <label>Show <select id="fv"><option value="">every answer</option><option value="yes">ZPS works</option><option value="no">ZPS fails</option><option value="unsure">can't say for ZPS</option><option value="a49">ADT 49 works</option><option value="b49">ADT 49 fails</option><option value="a94">ADT 94 works</option><option value="b94">ADT 94 fails</option><option value="other">only other timings work</option><option value="none">nothing works at any timing</option></select></label>
   <label>Sort by <select id="fs"><option value="new">newest first</option><option value="up">laser height, lowest first</option><option value="down">laser height, highest first</option></select></label>
 </section>
 <section class="card">
-  <div class="stats"><div><b id="nf"></b><span id="nfl"></span></div><div><b id="ny"></b><span>Z works (<span id="py"></span>)</span></div><div><b id="nn"></b><span>Z fails (<span id="pn"></span>)</span></div><div><b id="nc"></b><span>can't say (<span id="pc"></span>)</span></div></div>
+  <div class="stats"><div><b id="nf"></b><span id="nfl"></span></div><div><b id="ny"></b><span>ZPS works (<span id="py"></span>)</span></div><div><b id="nn"></b><span>ZPS fails (<span id="pn"></span>)</span></div><div><b id="nc"></b><span>can't say (<span id="pc"></span>)</span></div></div>
   <p class="sub" id="also" style="margin-bottom:10px"></p>
 </section>
 <section class="card"><details id="breakdown" open><summary>Breakdown</summary>
@@ -137,13 +137,13 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
 <section class="card">
   <div class="head"><div><h2>Every attempt</h2><p class="sub" id="rc"></p></div><button class="btn" id="csv">Save as spreadsheet (.csv)</button></div>
   <p id="oops" class="oops" role="alert"></p>
-  <div class="mapwrap"><table class="plain" id="list-table"><thead><tr><th scope="col">Replay</th><th scope="col">Match time</th><th scope="col">Defender</th><th scope="col">Character</th><th scope="col">Pressed as</th><th scope="col">Pressed from</th><th scope="col">Projectile</th><th scope="col">Laser height</th><th scope="col">What happened</th><th scope="col">Z on the same frame</th><th scope="col">ADT 49</th><th scope="col">ADT 94</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="mapwrap"><table class="plain" id="list-table"><thead><tr><th scope="col">Replay</th><th scope="col">Match time</th><th scope="col">Defender</th><th scope="col">Character</th><th scope="col">Pressed as</th><th scope="col">Pressed from</th><th scope="col">Projectile</th><th scope="col">Laser height</th><th scope="col">What happened</th><th scope="col">ZPS on the same frame</th><th scope="col">ADT 49</th><th scope="col">ADT 94</th></tr></thead><tbody id="rows"></tbody></table></div>
   <button class="btn" id="more" style="margin-top:10px" hidden>Show 200 more</button>
 </section>
 <section class="card"><details><summary>Save a playback list for Slippi Dolphin</summary><p class="sub" style="margin:8px 0">Makes a list of the attempts shown above (up to 500), each starting 1.5 seconds before the press. A web page can't see where your replays are stored, so type the folder that contains the folder you picked. If you picked single replays, type the folder they are in.</p><div class="controls wide"><label>Folder <input type="text" id="base" placeholder="C:\Users\you\Documents"></label><button class="btn" id="list">Save playback list</button></div></details></section>
 </div>
 <section class="card"><details><summary>What the answers mean, and what is not covered</summary><ul>
-  <li><b>The four presses:</b> normal is a full shoulder press. Z-powershield holds A, then presses Z and the shoulder button together. ADT is a light press, then a full press one frame later. The number after it is how far the trigger was down on the light press, from 43 to 140.</li>
+  <li><b>The four presses:</b> normal is a full shoulder press. Z-powershield (ZPS) holds A, then presses Z and the shoulder button together. ADT is a light press, then a full press one frame later. The number after it is how far the trigger was down on the light press, from 43 to 140.</li>
   <li><b>Late ADT</b> is the same idea with the full press too late to count, so it can never reflect.</li>
   <li><b>Only the trigger moves.</b> For every other press and timing, the player's movement, stick and buttons stay as they were in the match. Inputs from the first 10 frames after contact are kept too, since nobody can react that fast. That includes jumps, rolls, dodges and dropping through a platform.</li>
   <li><b>Failed</b> means the shield blocked the projectile, it glanced off, or the player got hit. If it arrived many frames later, the player may have only wanted to shield. Use the "It arrived" filter to leave those out.</li>
