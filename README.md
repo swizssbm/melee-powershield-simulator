@@ -1,0 +1,84 @@
+# Melee powershield simulator
+
+> **This project was coded entirely with Claude**, Anthropic's AI model, using Claude Code. That covers all of the code, the tests behind the numbers below, and this README. A person came up with the project, decided what it should do and supplied the replays it was tested on.
+
+Two pages that run in your browser, for NTSC 1.02:
+
+- **Powershield simulator** (`index.html`): Falco's short-hop lasers against 25 characters, frame by frame. Pick a defender, stance, technique and laser. A map shows every press frame against every laser height, and clicking a square plays that press.
+- **Would Z-Powershield have worked?** (`replays.html`): give it Slippi replays. It finds every powershield attempt against a projectile, then plays each one again with a normal press, a Z-powershield or an ADT press, on the same frame and up to 5 frames earlier or later. Charts sum up which presses and timings would have worked.
+
+## Getting started
+
+1. Download this repository (green **Code** button, then **Download ZIP**) and unpack the whole folder.
+2. Double-click `index.html` or `replays.html`.
+3. The first time, choose your own copy of Super Smash Bros. Melee: a plain `.iso` or `.gcm` of the North American version 1.02, the same one Slippi uses.
+
+Nothing gets installed or uploaded. The pages read characters' body shapes and animations out of your disc image, because those belong to the game and can't be included here. The data (about 30 MB) stays in your browser, so you only choose the file once. A button at the bottom of each page removes it. Some browsers keep it separately for each page when opened from a folder, and then each page asks once.
+
+Compressed images (`.rvz`, `.ciso`, `.gcz`) need converting to a plain ISO first. Dolphin does that: right-click the game, then **Convert File**.
+
+## The techniques
+
+- **Normal powershield:** a full press of the shoulder button.
+- **Z-powershield (ZPS):** hold A, then press Z and the shoulder button together.
+- **ADT:** a light press of the trigger, then a full press exactly one frame later. ADT 49 means the trigger was at an analog value of 49 on the light press. Values go from 43 to 140.
+
+## What it covers
+
+**Simulator:** Falco's 47 short-hop laser heights against 25 characters (no Yoshi), standing, crouching, or dashing toward or away. Advanced options change the ADT value, shield health, distance from Falco, and when the dash starts.
+
+**Replays:** lasers (Falco, Fox), fireballs, pills, Kirby's cutter, both Links' bombs, boomerangs and arrows, Samus's missiles, Charge Shot and bombs, turnips, Yoshi's eggs, ice blocks, Blizzard, Thunder Jolt before it lands, PK Fire and Game & Watch's sausage.
+
+**Not covered:**
+
+- Yoshi as the defender. For Ice Climbers, only Popo is checked.
+- Sheik's needles, Shadow Ball, Thunder Jolt along the ground, Thunder, PK Thunder, Din's Fire, Bowser's flame, Toad, items other than turnips, and projectiles copied by Kirby.
+- In the simulator: slopes, damaged defenders, and anything other than a short-hop laser.
+- Games where characters have other characters' moves, such as Build a Melee. The replay page leaves these out. Mods that only change how the game looks are fine.
+
+## How accurate is it?
+
+It follows the game's own rules: hurtboxes for each animation frame, pose blending, shield and reflect bubble sizes, hit order, phantom hits, tails and other swinging parts, Link's shield, and Nana. It was checked against the real game:
+
+| Check | Result |
+|---|---|
+| Presses against Falco's lasers logged in Dolphin | 220,169 of 220,169 agree |
+| Dashes started on random frames of Falco's jump | 2,208 of 2,209 agree; 11 more were not modelled |
+| Normal and Z-powershield presses in 16,909 Slippi replays | 9,115 of 9,115 come out as they did in the match |
+| ADT presses in the same replays | 3,577 of 3,577 |
+| Presses in tournament replays that weren't used to build it | 1,445 of 1,445 |
+| Presses swapped to Z-powershield, then run in Slippi's own playback | 379 of 379 |
+| Presses moved up to 5 frames or changed to ADT, run the same way | 266 of 269. One miss was a bug, since fixed. In the other two, the playback itself didn't follow the match |
+
+It can still be wrong in situations nobody has tested. PK Fire, sausages, Blizzard, Samus's bombs and arrows have only a handful of real presses behind them. If the simulator can't reproduce a real press, the page says "can't say" instead of guessing.
+
+Found a replay where it's wrong? Please open an issue and attach the replay.
+
+## How it works
+
+Plain JavaScript, with no build step and no dependencies.
+
+| File | What it does |
+|---|---|
+| `js/disc.js` | reads character data out of a disc image |
+| `js/setup.js` | the first-visit screen, and storing that data in the browser |
+| `js/engine.js`, `js/sim.js` | skeletons, animation curves, pose blending, shield tilt, swinging parts |
+| `js/trial.js` | one press against one laser |
+| `js/slp.js` | the Slippi replay reader |
+| `js/replay.js`, `js/shift.js` | the same press again with another technique or timing |
+| `js/items.js` | every projectile other than Falco's laser |
+| `js/heights.js`, `js/mods.js` | laser height types; spotting games with swapped moves |
+| `js/breakdown.js` | the breakdown charts on the replay page |
+| `js/ui.js`, `js/replays.js` | the two pages |
+| `data/common.js` | laser heights, and positions and timings measured in the game |
+
+## Credits
+
+- The [Melee decompilation project](https://github.com/doldecomp/melee), which made it possible to follow the game's rules exactly.
+- [Project Slippi](https://github.com/project-slippi) for replays and playback.
+
+This is a fan project. It isn't affiliated with or endorsed by Nintendo or HAL Laboratory, and it includes no game files.
+
+## License
+
+[MIT-0](LICENSE): use the code for anything, no credit needed. It covers this project's code, not Melee itself.
