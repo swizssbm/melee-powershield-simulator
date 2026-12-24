@@ -2,6 +2,8 @@
 
 > **This project was coded entirely with Claude**, Anthropic's AI model, using Claude Code. That covers all of the code, the tests behind the numbers below, and this README. A person came up with the project, decided what it should do and supplied the replays it was tested on.
 
+**Use it online: [powershield simulator](https://swizssbm.github.io/melee-powershield-simulator/) · [Would Z-Powershield have worked?](https://swizssbm.github.io/melee-powershield-simulator/replays.html)**
+
 Two pages that run in your browser, for NTSC 1.02:
 
 - **Powershield simulator** (`index.html`): Falco's short-hop lasers against 25 characters, frame by frame. Pick a defender, stance, technique and laser. A map shows every press frame against every laser height, and clicking a square plays that press.
@@ -9,9 +11,8 @@ Two pages that run in your browser, for NTSC 1.02:
 
 ## Getting started
 
-1. Download this repository (green **Code** button, then **Download ZIP**) and unpack the whole folder.
-2. Double-click `index.html` or `replays.html`.
-3. The first time, choose your own copy of Super Smash Bros. Melee: a plain `.iso` or `.gcm` of the North American version 1.02, the same one Slippi uses.
+1. Open [the site](https://swizssbm.github.io/melee-powershield-simulator/). To run it offline instead, download this repository (green **Code** button, then **Download ZIP**), unpack the whole folder and double-click `index.html` or `replays.html`.
+2. The first time, choose your own copy of Super Smash Bros. Melee: a plain `.iso` or `.gcm` of the North American version 1.02, the same one Slippi uses.
 
 Nothing gets installed or uploaded. The pages read characters' body shapes and animations out of your disc image, because those belong to the game and can't be included here. The data (about 30 MB) stays in your browser, so you only choose the file once. A button at the bottom of each page removes it. Some browsers keep it separately for each page when opened from a folder, and then each page asks once.
 
