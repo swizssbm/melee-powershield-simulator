@@ -7,7 +7,7 @@
 Two pages that run in your browser, for NTSC 1.02:
 
 - **Powershield simulator** (`index.html`): Falco's short-hop lasers against 25 characters, frame by frame. Pick a defender, stance, technique and laser. A map shows every press frame against every laser height, and clicking a square plays that press.
-- **Would Z-Powershield have worked?** (`replays.html`): give it Slippi replays. It finds every powershield attempt against a projectile, then plays each one again with a normal press, a Z-powershield or an ADT press, on the same frame and up to 5 frames earlier or later. Charts sum up which presses and timings would have worked.
+- **Would Z-Powershield have worked?** (`replays.html`): give it Slippi replays, a whole folder, or `.zip` files with replays in them. It finds every powershield attempt against a projectile, then plays each one again with a normal press, a Z-powershield or an ADT press, on the same frame and up to 5 frames earlier or later. Charts sum up which presses and timings would have worked.
 
 ## Getting started
 
@@ -70,6 +70,7 @@ Plain JavaScript, with no build step and no dependencies.
 | `js/items.js` | every projectile other than Falco's laser |
 | `js/heights.js`, `js/mods.js` | laser height types; spotting games with swapped moves |
 | `js/breakdown.js` | the breakdown charts on the replay page |
+| `js/zip.js` | finds and unpacks the replays inside a `.zip` |
 | `js/ui.js`, `js/replays.js` | the two pages |
 | `data/common.js` | laser heights, and positions and timings measured in the game |
 

@@ -83,7 +83,7 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
   <p class="sub">Finds powershield attempts against projectiles in Slippi replays, then plays each one again with a normal press, a Z-powershield (ZPS), ADT 49 or ADT 94, on the same frame and up to 5 frames earlier or later. Nothing leaves this computer.</p>
 </header>
 <section class="card">
-  <div class="drop"><label class="btn main">Choose a folder<input type="file" id="folder" webkitdirectory multiple></label><label class="btn">Choose replays<input type="file" id="files" accept=".slp" multiple></label><span class="sub">or drop them anywhere on this page</span><button class="btn" id="stop" hidden>Stop</button></div>
+  <div class="drop"><label class="btn main">Choose a folder<input type="file" id="folder" webkitdirectory multiple></label><label class="btn">Choose replays or zips<input type="file" id="files" accept=".slp,.zip" multiple></label><span class="sub">or drop them anywhere on this page</span><button class="btn" id="stop" hidden>Stop</button></div>
   <div class="controls" style="margin-top:12px"><label>Look for <select id="only"><option value="">every projectile</option><option value="55">Falco's lasers only (faster)</option></select></label></div>
   <div id="prog" hidden><div class="track"><div id="bar"></div></div><p class="sub" id="ptext" role="status"></p></div>
   <p id="err" role="alert"></p>
@@ -140,7 +140,7 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
   <div class="mapwrap"><table class="plain" id="list-table"><thead><tr><th scope="col">Replay</th><th scope="col">Match time</th><th scope="col">Defender</th><th scope="col">Character</th><th scope="col">Pressed as</th><th scope="col">Pressed from</th><th scope="col">Projectile</th><th scope="col">Laser height</th><th scope="col">What happened</th><th scope="col">ZPS on the same frame</th><th scope="col">ADT 49</th><th scope="col">ADT 94</th></tr></thead><tbody id="rows"></tbody></table></div>
   <button class="btn" id="more" style="margin-top:10px" hidden>Show 200 more</button>
 </section>
-<section class="card"><details><summary>Save a playback list for Slippi Dolphin</summary><p class="sub" style="margin:8px 0">Makes a list of the attempts shown above (up to 500), each starting 1.5 seconds before the press. A web page can't see where your replays are stored, so type the folder that contains the folder you picked. If you picked single replays, type the folder they are in.</p><div class="controls wide"><label>Folder <input type="text" id="base" placeholder="C:\Users\you\Documents"></label><button class="btn" id="list">Save playback list</button></div></details></section>
+<section class="card"><details><summary>Save a playback list for Slippi Dolphin</summary><p class="sub" style="margin:8px 0">Makes a list of the attempts shown above (up to 500), each starting 1.5 seconds before the press. A web page can't see where your replays are stored, so type the folder that contains the folder you picked. If you picked single replays, type the folder they are in. Replays inside a zip are left out, because Dolphin can't open them there.</p><div class="controls wide"><label>Folder <input type="text" id="base" placeholder="C:\Users\you\Documents"></label><button class="btn" id="list">Save playback list</button></div><p class="sub" id="lnote" role="status"></p></details></section>
 </div>
 <section class="card"><details><summary>What the answers mean, and what is not covered</summary><ul>
   <li><b>The four presses:</b> normal is a full shoulder press. Z-powershield (ZPS) holds A, then presses Z and the shoulder button together. ADT is a light press, then a full press one frame later. The number after it is how far the trigger was down on the light press, from 43 to 140.</li>
@@ -159,7 +159,7 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
   <li>"Save this moment with..." makes a short copy of the replay with that press in it. Everything up to the contact is real. After that the recorded inputs no longer match, so ignore what follows.</li>
 </ul></details></section>
 </main>
-<script src="js/engine.js"></script><script src="js/sim.js"></script><script src="js/trial.js"></script><script src="data/common.js"></script><script src="js/heights.js"></script><script src="js/items.js"></script><script src="js/mods.js"></script><script src="js/slp.js"></script><script src="js/replay.js"></script><script src="js/shift.js"></script><script src="js/breakdown.js"></script><script src="js/disc.js"></script><script src="js/setup.js" data-then="js/replays.js"></script>
+<script src="js/engine.js"></script><script src="js/sim.js"></script><script src="js/trial.js"></script><script src="data/common.js"></script><script src="js/heights.js"></script><script src="js/items.js"></script><script src="js/mods.js"></script><script src="js/slp.js"></script><script src="js/replay.js"></script><script src="js/shift.js"></script><script src="js/zip.js"></script><script src="js/breakdown.js"></script><script src="js/disc.js"></script><script src="js/setup.js" data-then="js/replays.js"></script>
 <script>if(!window.PSREADY) document.getElementById('bad').hidden=false</script>
 </body>
 </html>
