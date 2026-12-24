@@ -1,6 +1,6 @@
 // the breakdown on replays.html: what other presses and timings would have done, by timing, by number of frames, by laser height and by what the player was doing
 (function(){'use strict';
-const $=id=>document.getElementById(id),NAME=['Normal','Z','ADT 49','ADT 94'],SPAN=5,W=2*SPAN+1,FEW=10; // groups with fewer attempts than FEW get no color
+const $=id=>document.getElementById(id),NAME=['Normal','ZPS','ADT 49','ADT 94'],SPAN=5,W=2*SPAN+1,FEW=10; // groups with fewer attempts than FEW get no color
 const ORDER=['dash','turning','run','stopping a run','standing','walking','crouching','landing','other'];
 const pct=(p,m)=>m?Math.round(100*p/m)+'%':'-',num=x=>x.toLocaleString(),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -30,7 +30,7 @@ const top=v=>v<=.25?.25:v<=.5?.5:v<=.75?.75:1;
 // 1. by timing: the chart sits on top of its table, each point above its own column
 function timing(D){ const heat=([p,m],k)=>`<td class="${k}" style="--v:${m?Math.round(100*p/m):0}%" title="${num(p)} of ${num(m)} reflect">${pct(p,m)}</td>`;
   $('timing').innerHTML=`<thead><tr><th scope="col">Press</th>${D.timing[0].map((_,i)=>`<th scope="col" title="${late(i-SPAN)}">${i===SPAN?'same':sign(i-SPAN)}</th>`).join('')}<th scope="col" title="At least one of these 11 timings">any</th></tr></thead><tbody>`+NAME.map((n,t)=>`<tr><th scope="row"><i class="key" style="background:var(--t${t})"></i>${n}</th>${D.timing[t].map((c,i)=>heat(c,i===SPAN?'heat now':'heat')).join('')}${heat(D.any[t],'sum')}</tr>`).join('')+'</tbody>';
-  $('tkey').innerHTML=legend('ln'); const w=$('timing').offsetWidth,H=210,y0=H-8,y1=12,th=[...$('timing').querySelectorAll('thead th')].slice(1,W+1),X=th.map(e=>e.offsetLeft+e.offsetWidth/2),cw=X[1]-X[0],v=D.timing.map(a=>a.map(([p,m])=>m?p/m:null)),hi=top(Math.max(0,...v.flat())),Y=q=>y0-(y0-y1)*q/hi; if(!w||!D.n){ $('tchart').innerHTML=''; return }
+  $('tkey').innerHTML=legend('ln'); const w=$('timing').offsetWidth,H=210,y0=H-8,y1=12,th=[...$('timing').querySelectorAll('thead th')].slice(1,W+1),x0=$('timing').getBoundingClientRect().left,X=th.map(e=>{ const r=e.getBoundingClientRect(); return r.left-x0+r.width/2 }),cw=X[1]-X[0],v=D.timing.map(a=>a.map(([p,m])=>m?p/m:null)),hi=top(Math.max(0,...v.flat())),Y=q=>y0-(y0-y1)*q/hi; if(!w||!D.n){ $('tchart').innerHTML=''; return }
   let s=`<rect x="${X[SPAN]-cw/2}" y="${y1}" width="${cw}" height="${y0-y1}" class="band"/>`; for(let k=0;k<=5;k++){ const q=hi*k/5; s+=line(X[0]-cw/2,Y(q),X[W-1]+cw/2,Y(q),k?'grid':'axis')+text(X[0]-cw/2-6,Y(q)+4,Math.round(100*q)+'%','end') }
   v.forEach((a,t)=>{ const P=a.map((q,i)=>q===null?null:[X[i].toFixed(1),Y(q).toFixed(1)]).filter(p=>p); s+=`<polyline points="${P.map(p=>p.join()).join(' ')}" style="stroke:var(--t${t})"/>`+P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" style="fill:var(--t${t})"/>`).join('') });
   s+=X.map((x,i)=>`<g class="hit" tabindex="0" data-i="${i}" aria-label="${late(i-SPAN)}: ${NAME.map((n,t)=>n+' '+pct(...D.timing[t][i])).join(', ')}">${line(x,y1,x,y0,'cross')}<rect x="${x-cw/2}" y="${y1}" width="${cw}" height="${y0-y1}"/></g>`).join('');
