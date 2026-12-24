@@ -7,7 +7,7 @@
 Two pages that run in your browser, for NTSC 1.02:
 
 - **Powershield simulator** (`index.html`): Falco's short-hop lasers against 25 characters, frame by frame. Pick a defender, stance, technique and laser. A map shows every press frame against every laser height, and clicking a square plays that press.
-- **Would Z-Powershield have worked?** (`replays.html`): give it Slippi replays, a whole folder, or `.zip` files with replays in them. It finds every powershield attempt against a projectile, then plays each one again with a normal press, a Z-powershield or an ADT press, on the same frame and up to 5 frames earlier or later. Charts sum up which presses and timings would have worked.
+- **Would Z-Powershield have worked?** (`replays.html`): give it Slippi replays, a whole folder, or `.zip` files with replays in them. It finds every powershield attempt against a projectile, then plays each one again with a normal press, a Z-powershield or an ADT press, on the same frame and up to 5 frames earlier or later. Charts sum up which presses and timings would have worked. You can filter by player, character, projectile, laser height and what the defender was doing before the press, such as crouching or dashing forward or backward.
 
 ## Getting started
 

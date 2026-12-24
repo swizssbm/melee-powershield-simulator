@@ -94,6 +94,7 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
   <label>Projectile <select id="fp"></select></label><label>It arrived <select id="fj"><option value="99">any time after the press</option><option value="1">within 1 frame</option><option value="2">within 2 frames</option><option value="4">within 4 frames</option></select></label>
   <label>Laser height <select id="fh"></select></label>
   <label>Pressed as <select id="fk"><option value="normal">Normal powershield</option><option value="zps">Z-Powershield</option><option value="adt">Every ADT</option><option value="late">ADT, clicked too late</option><option value="any">Every kind</option><optgroup label="ADT by shield value" id="adts"></optgroup></select></label>
+  <label title="What the defender was doing on the frame before the press">Pressed from <select id="fd"></select></label>
   <label>Result <select id="fr"><option value="failed">Failed</option><option value="worked">Reflected</option><option value="all">Both</option></select></label>
   <label>Show <select id="fv"><option value="">every answer</option><option value="yes">ZPS works</option><option value="no">ZPS fails</option><option value="unsure">can't say for ZPS</option><option value="a49">ADT 49 works</option><option value="b49">ADT 49 fails</option><option value="a94">ADT 94 works</option><option value="b94">ADT 94 fails</option><option value="other">only other timings work</option><option value="none">nothing works at any timing</option></select></label>
   <label>Sort by <select id="fs"><option value="new">newest first</option><option value="up">laser height, lowest first</option><option value="down">laser height, highest first</option></select></label>
@@ -114,7 +115,7 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
     <p class="sub">Falco's lasers only. Groups with fewer than 10 attempts are left without color.</p>
     <p class="sub" id="hnone" hidden style="margin-top:10px">None of the attempts above are against Falco's lasers.</p><div class="mapwrap free"><table class="plain" id="hmap"></table></div></div>
   <div><h2>By what the player was doing</h2>
-    <p class="sub">What they were in the middle of on the frame before the press. Attempts here are failed and successful ones together.</p>
+    <p class="sub">What they were in the middle of on the frame before the press. Forward is toward the projectile, backward is away from it. Attempts here are failed and successful ones together.</p>
     <div class="mapwrap free"><table class="plain" id="from"></table></div></div>
   </div>
   <h2 style="margin-top:22px">By when it arrived</h2><p class="sub" style="margin-bottom:4px">Other presses on the same frame as the real one.</p>
@@ -147,6 +148,7 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
   <li><b>Late ADT</b> is the same idea with the full press too late to count, so it can never reflect.</li>
   <li><b>Only the trigger moves.</b> For every other press and timing, the player's movement, stick and buttons stay as they were in the match. Inputs from the first 10 frames after contact are kept too, since nobody can react that fast. That includes jumps, rolls, dodges and dropping through a platform.</li>
   <li><b>Failed</b> means the shield blocked the projectile, it glanced off, or the player got hit. If it arrived many frames later, the player may have only wanted to shield. Use the "It arrived" filter to leave those out.</li>
+  <li><b>Pressed from</b> is what the defender was doing on the frame before the press. Dashing or running forward means toward the projectile, and backward means away from it. Landing includes landing with an aerial. "Other" is anything rare: getting hit, rolls, techs, getting up, and standing on an edge.</li>
   <li><b>Laser heights</b> are measured from the ground under the defender, when the laser gets there. Lasers fired from slopes, platforms or full hops go in the height type they fall in. Anything under the lowest short-hop laser (4.49 units) or over the highest (20.75) has its own group.</li>
   <li><b>Can't say</b> means the simulator could not reproduce the real press, so its other answers can't be trusted either.</li>
   <li><b>Too close</b> is counted with those. It means the answer would flip if the projectile were 0.0005 units away from where it was (0.005 for anything that isn't a laser). Both are very rare.</li>
