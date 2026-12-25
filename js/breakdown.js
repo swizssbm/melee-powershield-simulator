@@ -2,17 +2,17 @@
 (function(){'use strict';
 const $=id=>document.getElementById(id),NAME=['Normal','ZPS','ADT 49','ADT 94'],SPAN=5,W=2*SPAN+1,FEW=10; // groups with fewer attempts than FEW get no color
 const ORDER=['dash forward','dash backward','turning','run forward','run backward','stopping a run','standing','walking','crouching','landing','dropping shield','attack or grab','other'];
-const pct=(p,m)=>m?Math.round(100*p/m)+'%':'-',num=x=>x.toLocaleString(),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct=(p,m)=>m>=.5?Math.round(100*p/m)+'%':'-',num=x=>Math.round(x).toLocaleString(),wt=r=>r.w===undefined?1:r.w,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 // ---------- the numbers. r.t has one letter per press: 4 techniques, 11 timings each, P = reflects, n = doesn't, ? = can't say (left out) ----------
-const one=(L,t,d)=>{ let p=0,m=0; for(const r of L){ const c=r.t[t*W+SPAN+d]; if(c==='?') continue; m++; if(c==='P') p++ } return [p,m] };
-const any=(L,t)=>{ let p=0,m=0; for(const r of L){ const s=r.t.slice(t*W,(t+1)*W); if(s.includes('P')) p++; else if(s.includes('?')) continue; m++ } return [p,m] };
-const frames=(L,t)=>{ const c=Array(W+1).fill(0); let m=0,sum=0; for(const r of L){ let k=0,ok=true; for(let i=t*W;i<(t+1)*W;i++){ if(r.t[i]==='P') k++; else if(r.t[i]==='?') ok=false } if(!ok) continue; c[k]++; m++; sum+=k } const least=c.map((_,n)=>c.slice(n).reduce((a,b)=>a+b,0)); return {m,least,avg:m?sum/m:0} };
+const one=(L,t,d)=>{ let p=0,m=0; for(const r of L){ const c=r.t[t*W+SPAN+d]; if(c==='?') continue; m+=wt(r); if(c==='P') p+=wt(r) } return [p,m] };
+const any=(L,t)=>{ let p=0,m=0; for(const r of L){ const s=r.t.slice(t*W,(t+1)*W); if(s.includes('P')) p+=wt(r); else if(s.includes('?')) continue; m+=wt(r) } return [p,m] };
+const frames=(L,t)=>{ const c=Array(W+1).fill(0); let m=0,sum=0; for(const r of L){ let k=0,ok=true; for(let i=t*W;i<(t+1)*W;i++){ if(r.t[i]==='P') k++; else if(r.t[i]==='?') ok=false } if(!ok) continue; c[k]+=wt(r); m+=wt(r); sum+=k*wt(r) } const least=c.map((_,n)=>c.slice(n).reduce((a,b)=>a+b,0)); return {m,least,avg:m?sum/m:0} };
 function numbers(L,base,from){ L=L.filter(r=>r.t); const T=[0,1,2,3],same=G=>T.map(t=>one(G,t,0)),by=f=>{ const m=new Map(); for(const r of L){ const k=f(r); m.has(k)?m.get(k).push(r):m.set(k,[r]) } return m };
-  const H=by(r=>r.ht),S=by(r=>from(r)),B=new Map(); for(const r of base){ const k=from(r),b=B.get(k)||[0,0]; b[1]++; if(r.real==='reflected') b[0]++; B.set(k,b) }
-  return {n:L.length,timing:T.map(t=>[...Array(W)].map((_,i)=>one(L,t,i-SPAN))),any:T.map(t=>any(L,t)),frames:T.map(t=>frames(L,t)),
-    heights:[6,5,4,3,2,1,0].filter(k=>H.has(k)).map(k=>({k,n:H.get(k).length,same:same(H.get(k)),any:T.map(t=>any(H.get(k),t))})),
-    from:[...B].map(([k,real])=>({k,real,same:same(S.get(k)||[])})).sort((a,b)=>(a.k==='other')-(b.k==='other')||b.real[1]-a.real[1]||ORDER.indexOf(a.k)-ORDER.indexOf(b.k))} }
+  const H=by(r=>r.ht),S=by(r=>from(r)),B=new Map(); for(const r of base){ const k=from(r),b=B.get(k)||[0,0]; b[1]+=wt(r); if(r.real==='reflected') b[0]+=wt(r); B.set(k,b) }
+  const add=G=>G.reduce((s,r)=>s+wt(r),0); return {n:add(L),timing:T.map(t=>[...Array(W)].map((_,i)=>one(L,t,i-SPAN))),any:T.map(t=>any(L,t)),frames:T.map(t=>frames(L,t)),
+    heights:[6,5,4,3,2,1,0].filter(k=>H.has(k)&&add(H.get(k))>=.5).map(k=>({k,n:add(H.get(k)),same:same(H.get(k)),any:T.map(t=>any(H.get(k),t))})),
+    from:[...B].filter(([,b])=>b[1]>=.5).map(([k,real])=>({k,real,same:same(S.get(k)||[])})).sort((a,b)=>(a.k==='other')-(b.k==='other')||b.real[1]-a.real[1]||ORDER.indexOf(a.k)-ORDER.indexOf(b.k))} }
 
 // ---------- tooltip ----------
 let tip; function show(e,title,lines){ if(!tip){ tip=document.createElement('div'); tip.id='tip'; tip.setAttribute('role','status'); document.body.append(tip) } tip.textContent=''; const h=document.createElement('div'); h.textContent=title; tip.append(h);

@@ -96,5 +96,5 @@ function attempts(g){ const out=[]; for(let i=0;i<4;i++){ const P=g.post[i]; if(
         if(!beam(t)){ let ok=false; for(let m=n-1;m<=n+15&&!ok;m++){ const e=t.p[m]; if(e&&(KIND[t.kind].s[e.st]||(KIND[t.kind].burst||{}).st===e.st)&&Math.abs(e.x-x)<30&&e.y-y>-12&&e.y-y<34) ok=true } if(ok) near.push(t); continue }
         const v=q.vx||1,d=(x-q.x)*Math.sign(v),at=q.y+q.vy*(x-q.x)/v-y; if(d<-45||d>90||at<-6||at>32) continue; near.push(t) }
       if(!near.length) continue; const real=outcome(g,i,n,near); out.push({i,n,kind,v,z:v===49&&!!(g.btn(i,n)&Z),near,real,s0,s,char:g.kind(i,n)}) } } return out }
-G.SLP={beam,Game,attempts,outcome,mixed,SLUG,F0,SHIELD,same};
+G.SLP={beam,struck,Game,attempts,outcome,mixed,SLUG,F0,SHIELD,same};
 })(typeof self!=='undefined'?self:window);
