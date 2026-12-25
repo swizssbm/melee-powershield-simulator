@@ -55,6 +55,8 @@ It follows the game's own rules: hurtboxes for each animation frame, pose blendi
 
 The replay counts are from after fixing the misses that those same replays turned up, so they show that it fits them, not that it can't miss. It can still be wrong in situations nobody has tested. PK Fire, sausages, Blizzard, Samus's bombs and arrows have only a handful of real presses behind them. If the simulator can't reproduce a real press, the page says "can't say" instead of guessing.
 
+The replay page also estimates how likely each shield press was a real powershield attempt, and counts it by that chance. Nobody can see what a player meant to do, so this is a judgment from the timing and what came before it. It was fitted on 14,693 presses, most of them by one player, and is weakest for boomerangs and for players with few presses.
+
 Found a replay where it's wrong? Please open an issue and attach the replay.
 
 ## How it works
@@ -72,6 +74,7 @@ Plain JavaScript, with no build step and no dependencies.
 | `js/items.js` | every projectile other than Falco's laser |
 | `js/heights.js`, `js/mods.js` | laser height types; spotting games with swapped moves |
 | `js/breakdown.js` | the breakdown charts on the replay page |
+| `js/likely.js` | how likely each shield press was a real powershield attempt |
 | `js/zip.js` | finds and unpacks the replays inside a `.zip` |
 | `js/ui.js`, `js/replays.js` | the two pages |
 | `data/common.js` | laser heights, and positions and timings measured in the game |

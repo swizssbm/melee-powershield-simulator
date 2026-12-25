@@ -90,6 +90,7 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
 </section>
 <div id="results" hidden>
 <section class="card controls" aria-label="Filters">
+  <label title="Nobody can see what a player meant to do, so each press has a likelihood of being a real powershield attempt">Count presses <select id="fm"><option value="odds">by attempt likelihood</option><option value="likely">likely attempts only (50%+)</option><option value="all">all the same</option></select></label>
   <label>Defender <select id="who"></select></label><label>Character <select id="fc"></select></label>
   <label>Projectile <select id="fp"></select></label><label>It arrived <select id="fj"><option value="99">any time after the press</option><option value="1">within 1 frame</option><option value="2">within 2 frames</option><option value="4">within 4 frames</option></select></label>
   <label>Laser height <select id="fh"></select></label>
@@ -97,10 +98,11 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
   <label title="What the defender was doing on the frame before the press">Pressed from <select id="fd"></select></label>
   <label>Result <select id="fr"><option value="failed">Failed</option><option value="worked">Reflected</option><option value="all">Both</option></select></label>
   <label>Show <select id="fv"><option value="">every answer</option><option value="yes">ZPS works</option><option value="no">ZPS fails</option><option value="unsure">can't say for ZPS</option><option value="a49">ADT 49 works</option><option value="b49">ADT 49 fails</option><option value="a94">ADT 94 works</option><option value="b94">ADT 94 fails</option><option value="other">only other timings work</option><option value="none">nothing works at any timing</option></select></label>
-  <label>Sort by <select id="fs"><option value="new">newest first</option><option value="up">laser height, lowest first</option><option value="down">laser height, highest first</option></select></label>
+  <label>Sort by <select id="fs"><option value="new">newest first</option><option value="up">laser height, lowest first</option><option value="down">laser height, highest first</option><option value="sure">most likely attempts first</option><option value="unsure">least likely attempts first</option></select></label>
 </section>
 <section class="card">
   <div class="stats"><div><b id="nf"></b><span id="nfl"></span></div><div><b id="ny"></b><span>ZPS works (<span id="py"></span>)</span></div><div><b id="nn"></b><span>ZPS fails (<span id="pn"></span>)</span></div><div><b id="nc"></b><span>can't say (<span id="pc"></span>)</span></div></div>
+  <p class="sub" id="odds" style="margin-bottom:6px"></p>
   <p class="sub" id="also" style="margin-bottom:10px"></p>
 </section>
 <section class="card"><details id="breakdown" open><summary>Breakdown</summary>
@@ -122,7 +124,7 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
   <div class="mapwrap"><table class="plain" id="early"></table></div>
 </details></section>
 <section class="card" id="detail" hidden>
-  <h2 id="dt"></h2><p class="sub" id="ds" style="margin-bottom:10px"></p>
+  <h2 id="dt"></h2><p class="sub" id="ds"></p><p class="sub" id="dodds" style="margin-bottom:10px"></p>
   <div class="split"><div><p id="va"></p><canvas id="ca" role="img" aria-label="The real press"></canvas></div><div><p id="vb"></p><canvas id="cb" role="img" aria-label="Another press"></canvas></div></div>
   <div class="play"><button id="play">Play</button><button id="prev" aria-label="Back one frame">&#8249;</button><button id="next" aria-label="Forward one frame">&#8250;</button><input type="range" id="scrub" min="0" value="0" aria-label="Frame"><output id="ft"></output></div>
   <div class="legend"><span><b style="background:var(--laser)"></b>Projectile hitboxes</span><span><b style="background:var(--bubble)"></b>Reflect bubble</span><span><b style="background:var(--shield)"></b>Shield</span><span><b style="border:1px solid var(--body)"></b>Hurtboxes</span></div>
@@ -138,7 +140,7 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
 <section class="card">
   <div class="head"><div><h2>Every attempt</h2><p class="sub" id="rc"></p></div><button class="btn" id="csv">Save as spreadsheet (.csv)</button></div>
   <p id="oops" class="oops" role="alert"></p>
-  <div class="mapwrap"><table class="plain" id="list-table"><thead><tr><th scope="col">Replay</th><th scope="col">Match time</th><th scope="col">Defender</th><th scope="col">Character</th><th scope="col">Pressed as</th><th scope="col">Pressed from</th><th scope="col">Projectile</th><th scope="col">Laser height</th><th scope="col">What happened</th><th scope="col">ZPS on the same frame</th><th scope="col">ADT 49</th><th scope="col">ADT 94</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="mapwrap"><table class="plain" id="list-table"><thead><tr><th scope="col">Replay</th><th scope="col">Match time</th><th scope="col">Defender</th><th scope="col">Character</th><th scope="col">Pressed as</th><th scope="col">Pressed from</th><th scope="col">Projectile</th><th scope="col">Laser height</th><th scope="col" title="How likely it was a real powershield attempt">Likelihood</th><th scope="col">What happened</th><th scope="col">ZPS on the same frame</th><th scope="col">ADT 49</th><th scope="col">ADT 94</th></tr></thead><tbody id="rows"></tbody></table></div>
   <button class="btn" id="more" style="margin-top:10px" hidden>Show 200 more</button>
 </section>
 <section class="card"><details><summary>Save a playback list for Slippi Dolphin</summary><p class="sub" style="margin:8px 0">Makes a list of the attempts shown above (up to 500), each starting 1.5 seconds before the press. A web page can't see where your replays are stored, so type the folder that contains the folder you picked. If you picked single replays, type the folder they are in. Replays inside a zip are left out, because Dolphin can't open them there.</p><div class="controls wide"><label>Folder <input type="text" id="base" placeholder="C:\Users\you\Documents"></label><button class="btn" id="list">Save playback list</button></div><p class="sub" id="lnote" role="status"></p></details></section>
@@ -147,7 +149,9 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
   <li><b>The four presses:</b> normal is a full shoulder press. Z-powershield (ZPS) holds A, then presses Z and the shoulder button together. ADT is a light press, then a full press one frame later. The number after it is how far the trigger was down on the light press, from 43 to 140.</li>
   <li><b>Late ADT</b> is the same idea with the full press too late to count, so it can never reflect.</li>
   <li><b>Only the trigger moves.</b> For every other press and timing, the player's movement, stick and buttons stay as they were in the match. Inputs from the first 10 frames after contact are kept too, since nobody can react that fast. That includes jumps, rolls, dodges and dropping through a platform.</li>
-  <li><b>Failed</b> means the shield blocked the projectile, it glanced off, or the player got hit. If it arrived many frames later, the player may have only wanted to shield. Use the "It arrived" filter to leave those out.</li>
+  <li><b>Failed</b> means the shield blocked the projectile, it glanced off, or the player got hit. Early presses count too when the shield was already down again by the time the projectile hit. Presses made after the hit are left out, because no technique could have saved them.</li>
+  <li><b>Attempt likelihood:</b> nobody can see what a player meant to do, so each press gets a chance of being a real powershield attempt instead of an ordinary shield. It goes by how early the press was, when that Falco usually fires after jumping, whether there were 16 frames to react, how the player's other presses line up with contact, the kind of press, what they were doing and how far away the attacker was. Numbers on this page count each press by that chance, unless you change "Count presses". Presses under half a percent are not listed.</li>
+  <li>The likelihood was worked out from 14,693 presses, most of them by one player, so treat it as an estimate. It gets better the more replays of the same player you add. Boomerangs are the hardest to judge.</li>
   <li><b>Pressed from</b> is what the defender was doing on the frame before the press. Dashing or running forward means toward the projectile, and backward means away from it. Landing includes landing with an aerial. "Other" is anything rare: getting hit, rolls, techs, getting up, and standing on an edge.</li>
   <li><b>Laser heights</b> are measured from the ground under the defender, when the laser gets there. Lasers fired from slopes, platforms or full hops go in the height type they fall in. Anything under the lowest short-hop laser (4.49 units) or over the highest (20.75) has its own group.</li>
   <li><b>Can't say</b> means the simulator could not reproduce the real press, so its other answers can't be trusted either.</li>
@@ -161,7 +165,7 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
   <li>"Save this moment with..." makes a short copy of the replay with that press in it. Everything up to the contact is real. After that the recorded inputs no longer match, so ignore what follows.</li>
 </ul></details></section>
 </main>
-<script src="js/engine.js?v=643b5b62"></script><script src="js/sim.js?v=1e8b59eb"></script><script src="js/trial.js?v=c59951db"></script><script src="data/common.js?v=09b47605"></script><script src="js/heights.js?v=0dd7700b"></script><script src="js/items.js?v=b3c1830d"></script><script src="js/mods.js?v=6d31119e"></script><script src="js/slp.js?v=4885a21f"></script><script src="js/replay.js?v=0ef0899e"></script><script src="js/shift.js?v=2aeca0a7"></script><script src="js/zip.js?v=f866f2aa"></script><script src="js/breakdown.js?v=2ad98838"></script><script src="js/disc.js?v=e08cb378"></script><script src="js/setup.js?v=73e7fcab" data-then="js/replays.js?v=ef767f05"></script>
+<script src="js/engine.js?v=643b5b62"></script><script src="js/sim.js?v=1e8b59eb"></script><script src="js/trial.js?v=c59951db"></script><script src="data/common.js?v=09b47605"></script><script src="js/heights.js?v=0dd7700b"></script><script src="js/items.js?v=b3c1830d"></script><script src="js/mods.js?v=6d31119e"></script><script src="js/slp.js?v=35ce3ed0"></script><script src="js/likely.js?v=aee15f73"></script><script src="js/replay.js?v=0ef0899e"></script><script src="js/shift.js?v=2aeca0a7"></script><script src="js/zip.js?v=f866f2aa"></script><script src="js/breakdown.js?v=3944bde6"></script><script src="js/disc.js?v=e08cb378"></script><script src="js/setup.js?v=73e7fcab" data-then="js/replays.js?v=c674da32"></script>
 <script>if(!window.PSREADY) document.getElementById('bad').hidden=false</script>
 </body>
 </html>
