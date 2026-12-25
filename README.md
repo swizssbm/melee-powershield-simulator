@@ -4,6 +4,8 @@
 
 **Use it online: [powershield simulator](https://swizssbm.github.io/melee-powershield-simulator/) · [Would Z-Powershield have worked?](https://swizssbm.github.io/melee-powershield-simulator/replays.html)**
 
+**Every window, with charts: [melee-powershield-windows](https://github.com/swizssbm/melee-powershield-windows)** has the Dolphin test results for all 25 characters, the script that got them, 37 charts and a PDF report.
+
 Two pages that run in your browser, for NTSC 1.02:
 
 - **Powershield simulator** (`index.html`): Falco's short-hop lasers against 25 characters, frame by frame. Pick a defender, stance, technique and laser. A map shows every press frame against every laser height, and clicking a square plays that press.
@@ -43,7 +45,7 @@ It follows the game's own rules: hurtboxes for each animation frame, pose blendi
 
 | Check | Result |
 |---|---|
-| Presses against Falco's lasers logged in Dolphin | 220,169 of 220,169 agree, 548 of them after a re-run because the first log stopped too early |
+| Presses against Falco's lasers [logged in Dolphin](https://github.com/swizssbm/melee-powershield-windows) | 220,169 of 220,169 agree, 548 of them after a re-run because the first log stopped too early |
 | Dashes started on random frames of Falco's jump | 2,208 of 2,209 agree; 11 more were not modeled |
 | Normal and Z-powershield presses in 16,909 Slippi replays | 9,115 of 9,115 come out as they did in the match |
 | ADT presses in the same replays | 3,577 of 3,577 |
