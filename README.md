@@ -6,6 +6,8 @@
 
 **Every window, with charts: [melee-powershield-windows](https://github.com/swizssbm/melee-powershield-windows)** has the Dolphin test results for all 25 characters, the script that got them, 37 charts and a PDF report.
 
+**Every other projectile, and real matches: [melee-powershield-data](https://github.com/swizssbm/melee-powershield-data)** compares the [windows against every projectile](https://swizssbm.github.io/melee-powershield-data/) and shows [how powershield attempts went in real replays](https://swizssbm.github.io/melee-powershield-data/matches.html).
+
 Two pages that run in your browser, for NTSC 1.02:
 
 - **Powershield simulator** (`index.html`): Falco's short-hop lasers against 25 characters, frame by frame. Pick a defender, stance, technique and laser. A map shows every press frame against every laser height, and clicking a square plays that press.
