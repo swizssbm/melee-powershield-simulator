@@ -75,7 +75,7 @@ Object.assign(R,{
       if(!full&&!refl&&j>0) return {type:'none',j,near:near.near,quick:true};
       const [sx,sy]=g.stick(i,u); Ch.guardStep(g0,j>=Ch.N?1:f(j/Ch.N),sx,sy,face);
       if(at.kind!=='late'&&d===0&&f0===n0&&g.has(i,Math.min(n,end))) x=g.x(i,Math.min(n,end)); else { let q=Ch.fric; if(Math.abs(gv)>Ch.walkMax) q=f(q*p(0x6C)); gv=Math.abs(gv)<=q?0:f(gv-Math.sign(gv)*q); x=f(x+gv+this.drift(g,i,n,stop,gv)) }
-      const [b,M]=build(g0.P,x,face,n,dS); if(dS) dS=Ch.dynStep(dS,M,S.y); if(g.safe(i,n0)&&d===0) b.hb=[]; const s={s:Ch.shieldScale(hp,ls),sh,refl,hp,ls},all=shots(b,s,n,j); if(trace) trace.push({j:n-F,n,b,sh:s,x,y:S.y,face,L:all}); const hit=all.find(a=>a.h); if(hit) return {...hit.h,j:n-F,near:near.near,t:hit.t,burst:!!(hit.refl&&!hit.refl[hit.h.hb])} }
+      const [b,M]=build(g0.P,x,face,n,dS); if(dS) dS=Ch.dynStep(dS,M,S.y); if(g.safe(i,n0)&&d===0) b.hb=[]; const s={s:Ch.shieldScale(hp,ls),sh,refl,hp,ls},all=shots(b,s,n,j); if(trace) trace.push({j:n-F,n,b,sh:s,x,y:S.y,face,L:all}); const hit=all.find(a=>a.h); if(hit&&trace&&hit.h.type==='reflected') trace.more=this.onward(g0,j,sx,sy,face,()=>{ let q=Ch.fric; if(Math.abs(gv)>Ch.walkMax) q=f(q*p(0x6C)); gv=Math.abs(gv)<=q?0:f(gv-Math.sign(gv)*q); return x=f(x+gv) },dS,g.depth(i,Math.min(n,end))); if(hit) return {...hit.h,j:n-F,near:near.near,t:hit.t,burst:!!(hit.refl&&!hit.refl[hit.h.hb])} }
     return {type:'none',j:16,near:near.near} },
   // the way they face as frame n starts: only a turn in progress changes it
   turned(G,i,n,end){ const s=G.st(i,n-1); if(s!==TURN) return G.face(i,n-1); const H=this.carry(G,i,n,n+1,end,{look:true}),e=H.rows[n]; return e?(e.st===TURN||e.st===DASH?e.face:G.face(i,n-1)):G.face(i,n-1) }
