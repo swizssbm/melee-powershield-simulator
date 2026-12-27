@@ -27,6 +27,7 @@ Compressed images (`.rvz`, `.ciso`, `.gcz`) need converting to a plain ISO first
 - **Normal powershield:** a full press of the shoulder button.
 - **Z-powershield (ZPS):** hold A, then press Z and the shoulder button together.
 - **ADT:** a light press of the trigger, then a full press exactly one frame later. ADT 49 means the trigger was at an analog value of 49 on the light press. Values go from 43 to 140.
+- **Failed ZPS:** a ZPS try that missed the input, with A held but Z and the shoulder button 1 to 6 frames apart. The replay page lists these on their own.
 
 ## What it covers
 
@@ -39,6 +40,7 @@ Compressed images (`.rvz`, `.ciso`, `.gcz`) need converting to a plain ISO first
 - Yoshi as the defender. For Ice Climbers, only Popo is checked.
 - Sheik's needles, Shadow Ball, Thunder Jolt along the ground, Thunder, PK Thunder, Din's Fire, Bowser's flame, Toad, items other than turnips, and projectiles copied by Kirby.
 - In the simulator: slopes, damaged defenders, and anything other than a short-hop laser.
+- Doubles and other games that aren't one against one. The replay page leaves these out, because a shield may be meant for either opponent.
 - Games where characters have other characters' moves, such as Build a Melee. The replay page leaves these out. Mods that only change how the game looks are fine.
 
 ## How accurate is it?
@@ -57,7 +59,7 @@ It follows the game's own rules: hurtboxes for each animation frame, pose blendi
 
 The replay counts are from after fixing the misses that those same replays turned up, so they show that it fits them, not that it can't miss. It can still be wrong in situations nobody has tested. PK Fire, sausages, Blizzard, Samus's bombs and arrows have only a handful of real presses behind them. If the simulator can't reproduce a real press, the page says "can't say" instead of guessing.
 
-The replay page also estimates how likely each shield press was a real powershield attempt, and counts it by that chance. Nobody can see what a player meant to do, so this is a judgment from the timing and what came before it. It was fitted on 14,693 presses, most of them by one player, and is weakest for boomerangs and for players with few presses.
+The replay page also estimates how likely each shield press was a real powershield attempt, and counts it by that chance. Nobody can see what a player meant to do, so this is a judgment from the timing and what came before it. It was fitted on 15,194 presses, about three quarters of them by one player, and is weakest for Fox's lasers, boomerangs and players with few presses. "Whose replays" is set to someone else's. Its other choice is only for that player's own folder. ZPS tries always count in full, but the estimate learns nothing from them, because hardly anyone uses ZPS and nearly all of those came from one player.
 
 Found a replay where it's wrong? Please open an issue and attach the replay.
 
