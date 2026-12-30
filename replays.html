@@ -36,7 +36,7 @@ canvas{ display:block; width:100%; height:400px; border-radius:7px; background:v
 .play output{ font-variant-numeric:tabular-nums; color:var(--ink2); font-size:13px; min-width:200px; text-align:right }
 .verdict{ font-size:26px; font-weight:650; line-height:1.2; margin:2px 0 6px } .verdict i{ display:inline-block; width:14px; height:14px; border-radius:4px; margin-right:8px; vertical-align:1px }
 dl{ margin:12px 0 0; display:grid; grid-template-columns:auto 1fr; gap:5px 12px; font-size:14px } dt{ color:var(--ink2) } dd{ margin:0; text-align:right; font-variant-numeric:tabular-nums }
-.legend{ display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; color:var(--ink2); margin:8px 0 10px } .legend span{ display:inline-flex; align-items:center; gap:6px }
+.legend{ display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; color:var(--ink2); margin:8px 0 10px } .legend[hidden]{ display:none } .legend span{ display:inline-flex; align-items:center; gap:6px }
 .legend b{ display:inline-grid; place-items:center; width:20px; height:18px; border-radius:4px; font-size:12px; font-weight:600 }
 .mapwrap{ overflow:auto; max-height:560px; margin-top:6px } table{ border-collapse:separate; border-spacing:2px; font-size:12px; font-variant-numeric:tabular-nums }
 th{ font-weight:400; color:var(--ink2); text-align:right; padding:0 6px 0 0; white-space:nowrap } thead th{ text-align:center; padding:0 0 3px; position:sticky; top:0; background:var(--surface); z-index:1 }
@@ -68,6 +68,8 @@ details{ font-size:14px } details li{ margin:4px 0 } summary{ cursor:pointer; fo
 .heat{ background:color-mix(in srgb,var(--ps) calc(var(--v)*.55),transparent)!important } #hmap th,#hmap td{ text-align:right; padding:6px 7px; font-size:13px; font-variant-numeric:tabular-nums; white-space:normal } #hmap tbody th,#hmap thead tr:last-child th:first-child{ text-align:left; padding-left:0; white-space:nowrap } #hmap small{ display:block; font-size:12px; color:var(--ink2) } #hmap td.on,#from td.on{ outline:1px solid var(--ink2); outline-offset:-1px } #hmap thead tr:first-child th,#from thead tr:first-child th{ text-align:center } #hmap .g{ padding-left:14px }
 #from th,#from td{ font-size:13px; font-variant-numeric:tabular-nums; vertical-align:middle } #from th:nth-child(2),#from td:nth-child(2){ text-align:right; padding-right:16px } #from thead tr:last-child th{ white-space:normal } #from{ min-width:560px } #hmap{ min-width:520px } .bar{ display:inline-block; vertical-align:middle; width:calc(100% - 44px); min-width:34px; height:12px; margin-right:6px } .bar i{ display:block; height:100%; border-radius:0 4px 4px 0 } #from td b{ font-weight:400 }
 
+.edit{ margin:10px 0 6px } .edit input[type=number]{ width:92px } .hbt{ font-size:14px } .hbt th small,.wt th small{ display:block; font-size:12px; color:var(--ink2); white-space:nowrap } .hbt td{ text-align:right!important; font-variant-numeric:tabular-nums } .hbt td.hb{ width:100% } .hb span{ display:block; height:12px } .hb i{ display:block; height:100%; min-width:1px; background:var(--shield); border-radius:0 4px 4px 0 } .hbt.dense th,.hbt.dense td{ padding-top:3px; padding-bottom:3px } .hbt.dense th small{ display:inline; margin-left:8px }
+.wt{ table-layout:fixed; min-width:620px; border-spacing:2px } .wt th,.wt td{ text-align:center; padding:7px 4px; border:0; font-size:13px; font-variant-numeric:tabular-nums; border-radius:4px } .wt thead th{ vertical-align:bottom; color:var(--ink) } .wt th:first-child{ width:130px; text-align:left; padding-left:0 } .wt tr.any th,.wt tr.any td{ font-weight:650 } .wt td.on{ outline:1px solid var(--ink2); outline-offset:-1px } .wt td span{ display:flex; gap:5px; align-items:center; justify-content:center } .wt td span i{ width:8px; height:8px; border-radius:50% } #htech{ width:fit-content; max-width:100%; margin:8px 0 12px } #hall{ width:auto } #hall th,#hall td{ text-align:right; padding:5px 0 5px 22px; font-variant-numeric:tabular-nums } #hall th:first-child{ padding-left:0 }
 #strip td{ width:30px; min-width:30px; height:24px; font-size:12px } #strip td.P{ background:var(--ps); color:var(--ps-ink) } #strip td.S{ background:var(--block); color:var(--block-ink) } #strip td.H{ background:var(--hit); color:var(--hit-ink) } #strip th{ min-width:30px }
 nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
 @media (max-width:1240px){ .two{ grid-template-columns:minmax(0,1fr) } }
@@ -115,7 +117,7 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
     <p class="sub">Share of attempts where at least that many of those 11 frames reflect.</p>
     <div class="legend" id="fkey"></div><div id="fchart" class="chart"></div><details class="nums"><summary>Show as a table</summary><div class="mapwrap free"><table class="plain" id="ftable"></table></div></details></div>
   <div><h2>By laser height</h2>
-    <p class="sub">Falco's lasers only. Groups with fewer than 10 attempts are left without color.</p>
+    <p class="sub">Falco's lasers only. Groups with fewer than 10 attempts are left without color. You can move the groups under "Falco's short hop lasers".</p>
     <p class="sub" id="hnone" hidden style="margin-top:10px">None of the attempts above are against Falco's lasers.</p><div class="mapwrap free"><table class="plain" id="hmap"></table></div></div>
   <div><h2>By what the player was doing</h2>
     <p class="sub">What they were in the middle of on the frame before the press. Forward is toward the projectile, backward is away from it. Attempts here are failed and successful ones together.</p>
@@ -123,6 +125,30 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
   </div>
   <h2 style="margin-top:22px">By when it arrived</h2><p class="sub" style="margin-bottom:4px">Other presses on the same frame as the real one.</p>
   <div class="mapwrap"><table class="plain" id="early"></table></div>
+</details></section>
+<section class="card"><details id="hops" open><summary>Falco's short hop lasers</summary>
+  <p class="sub" id="hsay" style="margin-top:8px"></p>
+  <div id="hbox">
+  <div class="two">
+  <div><h2>How high they were</h2>
+    <p class="sub">Measured from the floor. There is no agreed meaning of low, mid and high, so you can move the groups. The laser heights on the rest of this page follow, and this browser remembers them.</p>
+    <div class="controls edit" id="hcut"></div><table class="plain hbt" id="hhigh"></table><details class="nums"><summary>Show all 47 heights</summary><div class="mapwrap free"><table class="plain" id="hall"></table></div></details></div>
+  <div><h2>When they were fired</h2>
+    <p class="sub">By the frame B was pressed on. Frame 1 is Falco's first frame in the air, and the laser comes out 12 frames after the press. You can move these groups too.</p>
+    <div class="controls edit" id="tcut"></div><table class="plain hbt" id="hwhen"></table></div>
+  <div><h2>How high they were for the character</h2>
+    <p class="sub" id="hfitsay"></p><table class="plain hbt" id="hfit" style="margin-top:8px"></table></div>
+  <div><h2>Frame by frame</h2>
+    <p class="sub" id="hfast"></p><table class="plain hbt dense" id="hframe" style="margin-top:8px"></table></div>
+  </div>
+  <h2 style="margin-top:22px">Average window by what the player was doing</h2>
+  <p class="sub" id="hwin"></p>
+  <div class="seg" id="htech" role="group" aria-label="Technique"></div>
+  <div class="legend" id="hkey" hidden></div>
+  <div class="two" style="margin-top:0">
+  <div><h2>By laser height</h2><div class="mapwrap free"><table class="plain wt" id="htabH"></table></div></div>
+  <div><h2>By laser timing</h2><div class="mapwrap free"><table class="plain wt" id="htabT"></table></div></div>
+  </div></div>
 </details></section>
 <section class="card" id="detail" hidden>
   <h2 id="dt"></h2><p class="sub" id="ds"></p><p class="sub" id="dodds" style="margin-bottom:10px"></p>
@@ -159,6 +185,7 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
   <li><b>Singles only.</b> With two opponents, a shield may be meant for the other one, so doubles and other games that aren't one against one are left out.</li>
   <li><b>Pressed from</b> is what the defender was doing on the frame before the press. Dashing or running forward means toward the projectile, and backward means away from it. Landing includes landing with an aerial. "Other" is anything rare: getting hit, rolls, techs, getting up, and standing on an edge.</li>
   <li><b>Laser heights</b> are measured from the ground under the defender, when the laser gets there. Lasers fired from slopes, platforms or full hops go in the height type they fall in. Anything under the lowest short-hop laser (4.49 units) or over the highest (20.75) has its own group.</li>
+  <li><b>Falco's short hop lasers</b> counts every laser fired in the replays you added, whether or not anybody shielded. It follows the choices for defender and character, and the windows also follow "Count presses". A laser counts when Falco jumped off a floor with a short hop and the laser flew at one of the 47 heights that allows. The windows only try the 11 timings from 5 frames earlier to 5 later, so a few working frames outside those can be missed.</li>
   <li><b>Can't say</b> means the simulator could not reproduce the real press, so its other answers can't be trusted either.</li>
   <li><b>Too close</b> is counted with those. It means the answer would flip if the projectile were 0.0005 units away from where it was (0.005 for anything that isn't a laser). Both are very rare.</li>
   <li><b>Bursts:</b> bombs and eggs that blow up on the floor can be shielded but never reflected.</li>
@@ -170,7 +197,7 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
   <li>"Save this moment with..." makes a short copy of the replay with that press in it. Everything up to the contact is real. After that the recorded inputs no longer match, so ignore what follows.</li>
 </ul></details></section>
 </main>
-<script src="js/engine.js?v=643b5b62"></script><script src="js/sim.js?v=1e8b59eb"></script><script src="js/trial.js?v=c59951db"></script><script src="data/common.js?v=09b47605"></script><script src="js/heights.js?v=0dd7700b"></script><script src="js/items.js?v=b3c1830d"></script><script src="js/mods.js?v=6d31119e"></script><script src="js/slp.js?v=9f9ee7dd"></script><script src="js/likely.js?v=f6d137a4"></script><script src="js/replay.js?v=0ef0899e"></script><script src="js/shift.js?v=2aeca0a7"></script><script src="js/zip.js?v=f866f2aa"></script><script src="js/breakdown.js?v=3944bde6"></script><script src="js/disc.js?v=e08cb378"></script><script src="js/setup.js?v=73e7fcab" data-then="js/replays.js?v=e7295064"></script>
+<script src="js/engine.js?v=643b5b62"></script><script src="js/sim.js?v=1e8b59eb"></script><script src="js/trial.js?v=c59951db"></script><script src="data/common.js?v=09b47605"></script><script src="js/heights.js?v=5147cf54"></script><script src="js/items.js?v=b3c1830d"></script><script src="js/mods.js?v=6d31119e"></script><script src="js/slp.js?v=9f9ee7dd"></script><script src="js/shots.js?v=af4a431b"></script><script src="js/fits.js?v=32b49230"></script><script src="js/likely.js?v=f6d137a4"></script><script src="js/replay.js?v=0ef0899e"></script><script src="js/shift.js?v=2aeca0a7"></script><script src="js/zip.js?v=f866f2aa"></script><script src="js/breakdown.js?v=5fe507b2"></script><script src="js/hops.js?v=a9886b3a"></script><script src="js/disc.js?v=e08cb378"></script><script src="js/setup.js?v=73e7fcab" data-then="js/replays.js?v=87304e87"></script>
 <script>if(!window.PSREADY) document.getElementById('bad').hidden=false</script>
 </body>
 </html>
