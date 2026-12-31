@@ -11,7 +11,7 @@
 Two pages that run in your browser, for NTSC 1.02:
 
 - **Powershield simulator** (`index.html`): Falco's short-hop lasers against 25 characters, frame by frame. Pick a defender, stance, technique and laser. A map shows every press frame against every laser height, and clicking a square plays that press.
-- **Would Z-Powershield have worked?** (`replays.html`): give it Slippi replays, a whole folder, or `.zip` files with replays in them. It finds every powershield attempt against a projectile, then plays each one again with a normal press, a Z-powershield or an ADT press, on the same frame and up to 5 frames earlier or later. Charts sum up which presses and timings would have worked. You can filter by player, character, projectile, laser height and what the defender was doing before the press, such as crouching or dashing forward or backward. For Falco's short hop lasers it also counts every one that was fired, by height and by the frame B was pressed, and shows the average window for each stance. You choose what counts as low, mid, high, early or late.
+- **Would Z-Powershield have worked?** (`replays.html`): give it Slippi replays, a whole folder, or `.zip` files with replays in them. It finds every powershield attempt against a projectile, then plays each one again with a normal press, a Z-powershield or an ADT press, on the same frame and up to 5 frames earlier or later. Charts sum up which presses and timings would have worked. You can filter by player, character, projectile, laser height and what the defender was doing before the press, such as crouching or dashing forward or backward. For Falco's short hop lasers it also counts every one that was fired, by height and by the frame B was pressed, and shows the average window for each stance. You choose what counts as low, mid, high, early or late. It also plays every one of those lasers again with all 49 timings Falco could have used, to show how many of them one press would catch, with his real drift or with a neutral, forward or back jump.
 
 ## Getting started
 
@@ -79,6 +79,8 @@ Plain JavaScript, with no build step and no dependencies.
 | `js/heights.js`, `js/mods.js` | laser height and timing groups; spotting games with swapped moves |
 | `js/shots.js`, `js/fits.js` | finds every short hop laser in a replay; what each of the 47 heights does to each character |
 | `js/breakdown.js`, `js/hops.js` | the breakdown charts on the replay page |
+| `js/drift.js`, `js/coverage.js`, `js/fast.js` | Falco's jump with another timing or drift, and which of the 49 timings each press reflects |
+| `js/catches.js`, `js/coverview.js` | the section that shows how many of his lasers one press would catch |
 | `js/likely.js` | how likely each shield press was a real powershield attempt |
 | `js/zip.js` | finds and unpacks the replays inside a `.zip` |
 | `js/ui.js`, `js/replays.js` | the two pages |
