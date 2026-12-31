@@ -15,10 +15,12 @@ class Game{
   constructor(buf){ const D=this.D=new DataView(buf),u=this.u=new Uint8Array(buf); let p=0,end=buf.byteLength; if(u[0]===0x7B){ p=15; const n=D.getUint32(11); if(n>0&&p+n<=end) end=p+n } if(u[p]!==0x35) throw Error('not a Slippi replay');
     const sz=new Int32Array(256).fill(-1); sz[0x35]=u[p+1]; for(let i=p+2;i<p+1+u[p+1]-2;i+=3) sz[u[i]]=u[i+1]<<8|u[i+2]; this.sz=sz;
     this.pre=[]; this.post=[]; this.fpost=[]; this.items=[]; this.players=[]; this.last=0; let q=p,odd=false; const kinds=new Set(),made=new Set(),deep=sz[0x38]>=0x50;
+    const n0=q=>D.getInt32(q+1)+F0;
     while(q<end){ const k=u[q],s=sz[k]; if(s<0||q+s+1>end) break;
       if(k===0x38||k===0x37){ const pl=u[q+5],n=D.getInt32(q+1)+F0,fo=u[q+6]; const T=k===0x37?this.pre:fo?this.fpost:this.post; if(k===0x38){ const kd=u[q+7]; kinds.add(kd); if(deep&&!odd){ const st=D.getUint16(q+8); if(st>=341&&!own(kd,st,D.getInt32(q+0x4D))) odd=true } } if(k===0x37&&fo){ q+=s+1; continue } (T[pl]||(T[pl]=[]))[n]=q; if(n>this.last) this.last=n }
       else if(k===0x3B){ const n=D.getInt32(q+1)+F0; const ty=D.getUint16(q+5); if(s<0x2A||D.getInt8(q+0x2A)>=0) made.add(ty); if(ty===LASER||KIND[ty]) (this.items[n]||(this.items[n]=[])).push(q) }
       else if(k===0x3A) this.items[D.getInt32(q+1)+F0]=undefined;          // a rolled-back frame is sent again: keep the last version
+      else if(k===0x3F){ if(s>=9) (this.moves||(this.moves=[[],[]]))[u[q+5]?0:1].push([n0(q),D.getFloat32(q+6)]) } // one of Fountain's side platforms moved: left, right
       else if(k===0x36) this.start(q,s+1);
       else if(k===0x39) break;
       q+=s+1 }
@@ -27,6 +29,8 @@ class Game{
     for(let i=0;i<4;i++){ const o=q+0x24*i; if(u[o+0x66]===3) continue; const P={port:i,cpu:u[o+0x66]===1,team:u[o+0x6E],code:'',name:'',tag:''}; if(n>=0x221+0x28){ P.code=str(u,q+0x221+10*i,10); P.name=str(u,q+0x1A5+31*i,31) } if(n>=0x161+0x40) P.tag=str(u,q+0x161+16*i,16); this.players[i]=P } }
   label(i){ const p=this.players[i]; return p?(p.code||p.name||p.tag||'Port '+(i+1)):'Port '+(i+1) }
   // recorded values; n is the frame index
+  ground(i,n){ return this.sz[0x38]<0x32?-1:this.D.getUint16(this.post[i][n]+0x30) } // the piece of floor they stand on, or stood on last
+  plats(n){ return [0,1].map(e=>{ let h; for(const m of this.moves?this.moves[e]:[]){ if(m[0]>n) break; h=m[1] } return h===undefined?h:h<-.9?-1:h*.75+1.125 }) } // heights of Fountain's side platforms: left, right. undefined = not recorded, -1 = under water
   has(i,n){ return !!(this.post[i]&&this.post[i][n]) }
   st(i,n){ return this.D.getUint16(this.post[i][n]+8) } kind(i,n){ return this.u[this.post[i][n]+7] }
   pf(i,n,o){ return this.D.getFloat32(this.post[i][n]+o) }

@@ -51,5 +51,5 @@ function from(D,own,which){ const T=[0,1,2,3].filter(t=>t!==own),bar=([p,m],t,w)
   hover($('from'),'td[data-m]',e=>[e.parentNode.firstChild.textContent,[[+e.dataset.t,e.textContent,`${e.dataset.w} (${num(+e.dataset.p)} of ${num(+e.dataset.m)})`]]]) }
 
 let last=null; const paint=()=>{ if(!last||!$('breakdown').open) return; const D=numbers(last.L,last.base,last.from); PSB.last=D; timing(D); many(D); heights(D,last.own); from(D,last.own,last.which) };
-const PSB=window.PSB={hover,ORDER,numbers,draw(o){ last=o; paint() },last:null}; $('breakdown').addEventListener('toggle',paint); let was=0; new ResizeObserver(e=>{ const w=Math.round(e[0].contentRect.width); if(w!==was){ was=w; requestAnimationFrame(paint) } }).observe($('breakdown'));
+const PSB=window.PSB={hover,show,hide,ORDER,numbers,draw(o){ last=o; paint() },last:null}; $('breakdown').addEventListener('toggle',paint); let was=0; new ResizeObserver(e=>{ const w=Math.round(e[0].contentRect.width); if(w!==was){ was=w; requestAnimationFrame(paint) } }).observe($('breakdown'));
 })();
