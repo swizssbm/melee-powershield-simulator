@@ -1,4 +1,4 @@
-// Made by tools/build_fast.py from sweep/sweep.js and sweep/real.js. Change those two, not this file.
+// Made by tools/build_fast.py from sweep.js, arcs.js, match.js, arcmatch.js, real.js in sweep/. Change those, not this file.
 // Bulk version of the simulator. Instead of playing out one laser position at a time, it works out the whole stretch of
 // positions where a press reflects. Same poses, sizes and order of checks as trial.js, so every distance is covered exactly.
 // The projectile flies in the +x direction. Facing -1 = facing it. X0 = its position on the press frame.
@@ -68,6 +68,62 @@ function ring(t,s,seg,X){ const o=[],R=t.map(S=>{ let k=NW-1; while(k>=0&&S[k]>s
 function reflect(L0,F,U,q,y,P,got){ if(!q.ok) return 0; const L=L0.slice(); let m=0; for(let j=0;j<=q.last;j++){ const e=q[j],g=F[j]; if(e.broke||!L.length) break; const dy=y-g.c[1],d2=dy*dy+g.c[2]*g.c[2],R=P.r+g.k*e.s,B=P.r+.75*g.k*e.s,wR=R*R-d2,wB=B*B-d2,cR=20+P.r,cB=15+P.r,ay=Math.max(Math.abs(dy),Math.abs(g.c[2])),sR=wR>0&&ay<=cR?Math.min(cR,Math.sqrt(wR)):-1,sB=wB>0&&ay<=cB?Math.min(cB,Math.sqrt(wB)):-1, /* the game first throws out anything outside a box 20 units around the shield (15 for the reflecting part), which trims Bowser's largest ones */X=g.c[0],u=U[j]; let fB=null,fR=null; if(g.m){ const t=table(g,y,P.r); if(e.refl) fB=ring(t,.75*e.s,P.v,X); if(e.sh) fR=ring(t,e.s,P.v,X) }
     for(let h=0;h<P.n;h++){ if(!P.live(j)) continue; const lo=-P.v*j+P.off(j,h),hi=-P.v*(j-1)+P.off(j-1,h); if(g.m){ if(fB) for(const w of fB) m+=take(L,w[0]+lo,w[1]+hi,got); if(fR) for(const w of fR) take(L,w[0]+lo,w[1]+hi) } else { if(e.refl&&sB>0) m+=take(L,X-sB+lo,X+sB+hi,got); if(e.sh&&sR>0) take(L,X-sR+lo,X+sR+hi) } for(let i=0;i<u.length;i+=2) take(L,u[i]+lo,u[i+1]+hi) } } return m }
 G.SW={load,Play,idle,crouch,dash,walk,run,turn,landing,teeter,guard,frames,press,reflect,before,body,prep,beam,cut,take,LASER,range,sig,odd};
+})(self);
+// the bulk simulator for projectiles that rise, fall or home in. A flight is a list of frames [x, y, hitbox radius, can be reflected, first frame],
+// mirrored so it travels towards +x. For every press frame it works out the whole stretch of sideways shifts of the flight that reflect
+(function(G){'use strict'; const W=G.SW,{cut,take}=W;
+// shifts for which a hitbox of radius r moving from p to q touches the bar a-b (radius rb)
+const E2=[0,0]; function sweep(a,b,rb,p,q,r){ const R=(r+rb)*(r+rb),dy=q[1]-p[1],dx=q[0]-p[0]; if(Math.abs(dy)<1e-6){ const c=cut(a,b,R,p[1]); if(!c) return null; E2[0]=c[0]-Math.max(p[0],q[0]); E2[1]=c[1]-Math.min(p[0],q[0]); return E2 }
+  let lo=1e9,hi=-1e9,sl=0,sh=0; const at=(s,k)=>{ const c=cut(a,b,R,p[1]+dy*s); return c?c[k]-p[0]-dx*s:null }; const N=8; for(let i=0;i<=N;i++){ const s=i/N,c=cut(a,b,R,p[1]+dy*s); if(!c) continue; const x=p[0]+dx*s; if(c[0]-x<lo){ lo=c[0]-x; sl=s } if(c[1]-x>hi){ hi=c[1]-x; sh=s } } if(lo>hi) return null;
+  for(const k of [0,1]){ let s0=k?sh:sl,h=.5/N; for(let i=0;i<4;i++){ for(const s of [s0-h,s0+h]){ if(s<0||s>1) continue; const v=at(s,k); if(v===null) continue; if(k?v>hi:v<lo){ if(k) hi=v; else lo=v; s0=s } } h/=2 } } E2[0]=lo; E2[1]=hi; return E2 }
+// Stretched shapes (Jigglypuff and Kirby when they squash down): how thick they are depends on the direction of the contact. The game measures it between the nearest points of the flight and the shape.
+// For every sideways shift: how big the shape has to be to touch. Then reach() reads off the stretches for one size
+const STEP=.4; let HT=0,HD=0; // where a point is nearest to a bar, and how far away (squared)
+const near=(ax,ay,az,ux,uy,uz,uu,x,y,z)=>{ let t=-(ux*(ax-x)+uy*(ay-y)+uz*(az-z))/uu; t=t>1?1:t<0?0:t; const i=ax+ux*t-x,j=ay+uy*t-y,k=az+uz*t-z; HD=i*i+j*j+k*k; HT=t };
+// the same steps as closest() and overlap() in simulator/js/trial.js, written out because this runs millions of times
+function need(a,b,m,p,q,hr,top){ const M0=m[0],M1=m[1],M2=m[2],M4=m[4],M5=m[5],M6=m[6],M8=m[8],M9=m[9],M10=m[10],a0=M5*M10-M6*M9,b0=M6*M8-M4*M10,c0=M4*M9-M5*M8,det=M0*a0+M1*b0+M2*c0,a1=M2*M9-M1*M10,a2=M1*M6-M2*M5,b1=M0*M10-M2*M8,b2=M2*M4-M0*M6,c1=M1*M8-M0*M9,c2=M0*M5-M1*M4;
+  const far=Math.hypot(M0,M1,M2)*top+hr+STEP,tall=Math.hypot(M4,M5,M6)*top+hr; /* how far a shape of size top reaches sideways and up */ if(Math.min(p[1],q[1])-tall>Math.max(a[1],b[1])||Math.max(p[1],q[1])+tall<Math.min(a[1],b[1])) return null;
+  const ax=a[0],ay=a[1],az=a[2],ux=b[0]-ax,uy=b[1]-ay,uz=b[2]-az,C=ux*ux+uy*uy+uz*uz,dx=q[0]-p[0],dy=q[1]-p[1],A=dx*dx+dy*dy,B=dx*ux+dy*uy,den=A*C-B*B,z0=v=>v<1e-5&&v>-1e-5,pC=z0(C),pA=z0(A),pD=z0(den),lo=Math.min(ax,b[0])-Math.max(p[0],q[0])-far,hi=Math.max(ax,b[0])-Math.min(p[0],q[0])+far,n=Math.ceil((hi-lo)/STEP)+1,o=new Float64Array(n);
+  for(let i=0;i<n;i++){ const X=p[0]+lo+i*STEP,Y=p[1],wx=X-ax,wy=Y-ay,wz=-az,D=dx*wx+dy*wy; let s,t;
+    if(pC){ t=0; if(pA) s=0; else { s=-D/A; s=s>1?1:s<0?0:s } } else if(pD){ const mx=ax+.5*ux,my=ay+.5*uy,g=(X-mx)**2+(Y-my)**2,h=(X+dx-mx)**2+(Y+dy-my)**2; if(g<h){ s=0; near(ax,ay,az,ux,uy,uz,C,X,Y,0) } else { s=1; near(ax,ay,az,ux,uy,uz,C,X+dx,Y+dy,0) } t=HT }
+    else { const E=ux*wx+uy*wy+uz*wz; s=(B*E-C*D)/den; t=(A*E-B*D)/den; if(s>1||s<0||t>1||t<0){ const s1=s<0?0:1,t2=t<0?0:1; near(ax,ay,az,ux,uy,uz,C,X+dx*s1,Y+dy*s1,0); const d1=HD,h1=HT; near(X,Y,0,dx,dy,0,A,ax+ux*t2,ay+uy*t2,az+uz*t2); if(d1<HD){ s=s1; t=h1 } else { s=HT; t=t2 } } }
+    const vx=X+dx*s-ax-ux*t,vy=Y+dy*s-ay-uy*t,vz=-az-uz*t,d=Math.sqrt(vx*vx+vy*vy+vz*vz); if(d<=hr||d<1e-5){ o[i]=0; continue } const x=a0*vx+a1*vy+a2*vz,y=b0*vx+b1*vy+b2*vz,z=c0*vx+c1*vy+c2*vz; o[i]=(d-hr)*Math.sqrt(x*x+y*y+z*z)/Math.abs(det)/d } return {lo,o} }
+const big=Q=>{ let m=0; for(const q of Q) for(const p of q) if(p.s>m) m=p.s; return m }; // the largest shield among these presses
+function reach(w,s,out=[]){ if(!w) return out; const {lo,o}=w; let on=false; for(let i=0;i<o.length;i++){ const t=o[i]<=s; if(t===on) continue; const x=i?lo+(i-1+(s-o[i-1])/(o[i]-o[i-1]))*STEP:lo; out.push(x); on=t } if(on) out.push(lo+(o.length-1)*STEP); return out }
+const seg=(f,i)=>{ const q=f[i]; if(!q||i<0) return null; const p=f[i-1]; return {p:q[4]||!p?q:p,q,r:q[2],refl:q[3]} };
+function body(H,s,dx,L){ for(const h of H){ if(h.odd){ for(const x of reach(need(h.a,h.b,h.m,s.p,s.q,s.r,h.r),h.r)) L.push(x+dx); continue } const c=sweep(h.a,h.b,h.r*h.k,s.p,s.q,s.r); if(c) L.push(c[0]+dx,c[1]+dx) } }
+const bodyAt=(S,e)=>{ if(!e.H){ S.body(e); e.H=W.prep(S,e.hb,e.hy) } return e.H };
+// e = {T,key,o}: what the defender does. f = flight. m = flight frame of the press. vd = the defender's speed. Q = ways of pressing. Returns, for each, the list of shifts that reflect.
+// Shifts are counted from the flight's recorded place on frame m0, so different press frames can be added up
+function presses(S,e,f,m,Q,F,m0,ref,lim,B){ const T=e.T,vd=T[e.key-1].gv,off=ref-vd*(m-m0); let L=[-lim,lim]; for(let n=-16;n<0;n++){ const s=seg(f,m+n); if(!s) continue; const t=T[e.key+n]; if(!t) continue; const own=e.real||n>=-3,u=own?t:T[Math.max(0,e.key-4)],kk=own?(m+n)*32-n:(m+n)*32+31; let c=B.get(kk); if(!c){ c=[]; body(bodyAt(S,u),s,-u.x,c); B.set(kk,c) } for(let i=0;i<c.length;i+=2) take(L,c[i]+t.x-off,c[i+1]+t.x-off) } if(!L.length) return null;
+  const C=[],top=F.some(g=>g.m)?big(Q):0; for(let j=0;j<3;j++){ const s=seg(f,m+j); if(!s){ C.push(null); continue } const b=[]; body(F[j].H,s,-off,b); C.push({s,b,g:F[j].m?need(F[j].c,F[j].c,F[j].m,s.p,s.q,s.r,top):null,m:F[j].m}) }
+  return Q.map(q=>{ const got=[]; if(!q.ok) return got; const l=L.slice(); for(let j=0;j<=q.last;j++){ const c=C[j],g=F[j],p=q[j]; if(p.broke) break; if(!c) continue; const z=p.s*g.k; if(c.m){ if(p.refl&&c.s.refl){ const w=reach(c.g,.75*p.s); for(let i=0;i<w.length;i+=2) take(l,w[i]-off,w[i+1]-off,got) } if(p.sh){ const w=reach(c.g,p.s); for(let i=0;i<w.length;i+=2) take(l,w[i]-off,w[i+1]-off) } for(let i=0;i<c.b.length;i+=2) take(l,c.b[i],c.b[i+1]); continue } if(p.refl&&c.s.refl){ const w=sweep(g.c,g.c,.75*z,c.s.p,c.s.q,c.s.r); if(w) take(l,w[0]-off,w[1]-off,got) } if(p.sh){ const w=sweep(g.c,g.c,z,c.s.p,c.s.q,c.s.r); if(w) take(l,w[0]-off,w[1]-off) } for(let i=0;i<c.b.length;i+=2) take(l,c.b[i],c.b[i+1]) } return got }) }
+const inside=(g,a,b)=>{ let m=0; for(let i=0;i<g.length;i+=2){ const x=Math.max(a,g[i]),y=Math.min(b,g[i+1]); if(y>x) m+=y-x } return m };
+// average number of working frames when the flight comes in where it really did (give or take half a frame of its own movement)
+function real(S,e,f,Q,m0,x0){ const F=e.F||W.frames(S,e.T,e.key,e.o),ref=e.T[e.key-1].x+F.x0+(x0||0),v=f[m0]&&f[m0-1]?Math.abs(f[m0][0]-f[m0-1][0]):2,d=Math.max(1,v/2),out=Q.map(()=>0),B=new Map(); for(let m=Math.max(1,m0-15);m<=m0+15;m++){ if(!f[m]&&!f[m+1]&&!f[m+2]) continue; const r=presses(S,e,f,m,Q,F,m0,ref,d+.01,B); if(r) r.forEach((g,i)=>{ out[i]+=inside(g,-d,d)/(2*d) }) } return out }
+// the same flight slid to every distance at which it would hit somebody who does nothing. Split by the frame (and so the height) it would hit on
+function slide(S,e,f,Q,m0){ const F=W.frames(S,e.T,e.key,e.o),ref=e.T[e.key-1].x+F.x0,vd=e.T[e.key-1].gv,H=bodyAt(S,e.T[e.key-1]),px=e.T[e.key-1].x,P=[]; let L=[-150,150]; for(let m=1;m<f.length;m++){ const s=seg(f,m); if(!s) continue; const c=[],got=[]; body(H,s,-px,c); for(let i=0;i<c.length;i+=2) take(L,c[i]+vd*(m-m0),c[i+1]+vd*(m-m0),got); if(got.length&&m>=9&&f[m][3]) P.push({m,got,y:(s.p[1]+s.q[1])/2,vx:s.q[0]-s.p[0],vy:s.q[1]-s.p[1],n:got.reduce((a,v,i)=>a+(i&1?v:-v),0),w:Q.map(()=>0)}) }
+  if(!P.length) return P; const lo=P[0].m-14,hi=P[P.length-1].m+2,B=new Map(); for(let m=Math.max(1,lo);m<=Math.min(f.length-1,hi);m++){ const r=presses(S,e,f,m,Q,F,m0,ref,150,B); if(!r) continue; r.forEach((g,i)=>{ if(g.length) for(const p of P) for(let k=0;k<p.got.length;k+=2) p.w[i]+=inside(g,p.got[k],p.got[k+1]) }) } return P }
+G.ARC={need,reach,big,sweep,presses,real,slide};
+})(self);
+// the match-weighted table: every real situation from the replays, played out by every character with every technique
+(function(G){'use strict'; const W=G.SW; const ADT=[43,49,55,61,67,73,79,85,91,94,100,107,114,121,128,134,140];
+// Fox's laser: the same kind of beam, 7 units a frame, three hitboxes instead of four
+const FOXB=k=>{ const O=W.LASER.off,z=n=>k===undefined?3:Math.min(3,Math.max(0,k+n)*7/11.25); return {n:3,v:7,r:1.1718,dmg:3,live:n=>k===undefined||k+n>=1,off:(n,h)=>k!==undefined&&k+n<1?O[h]*z(1-k)-7*(1-k-n):O[h]*z(n)} };
+// rows: situations against a level laser. from = how far in front of the defender it was fired
+async function match(c,rows,fox){ const v=fox?7:5,mk=fox?FOXB:W.beam; const S=G.SS&&G.SS[c]||((G.SS||(G.SS={}))[c]=await W.load(c)); S.place(0); const T=['digital','zps',...ADT.map(v=>'adt'+v)],out=new Float32Array(rows.length*T.length); rows.forEach((q,i)=>{ const z=G.SIT.state(S,q),F=W.frames(S,z.T,z.key,z.o),age=Math.max(1,Math.round((-9-q.from)/v+1)),P=mk(age<9?age:undefined),hp=Math.max(1,q.hp),k=Math.round(hp*2)/2,Q=S['Q'+k]||(S['Q'+k]=T.map(t=>W.press(S,t,k))),y=Math.round(q.y*1e4)/1e4,L=W.before(S,z.T,z.key,y,P.r,P,!fox); if(!L.length) return; const U=F.map(g=>W.body(g.H,y,P.r,P.v)),rel=P.v-z.T[z.key-1].gv; Q.forEach((p,t)=>out[i*T.length+t]=W.reflect(L,F,U,p,y,P)/rel) }); return out }
+// windows at every height, for a level laser of either kind. Returns posture x height x technique
+async function heights(c,posts,hs,techs,hp,fox){ const S=G.SS&&G.SS[c]||((G.SS||(G.SS={}))[c]=await W.load(c)); S.place(0); const P=fox?FOXB():W.beam(),Q=techs.map(t=>W.press(S,t,hp)),n=Q.length,out=new Float32Array(posts.length*hs.length*n); posts.forEach((p,a)=>{ for(const e of G.GRID.POST[p](S)){ const fr=W.frames(S,e.T,e.key,e.o); hs.forEach((y,i)=>G.GRID.windows(S,e,y,P,Q,out,(a*hs.length+i)*n,e.w,fr)) } }); return out }
+G.MATCH={match,ADT,FOXB,heights};
+})(self);
+// the match-weighted table for everything that is not Falco's laser: every real approach, played out by every character with every technique
+(function(G){'use strict'; const W=G.SW,TT=['digital','zps',...G.MATCH.ADT.map(v=>'adt'+v)];
+async function arcs(c,rows){ const S=G.SS&&G.SS[c]||((G.SS||(G.SS={}))[c]=await W.load(c)); S.place(0); const out=new Float32Array(rows.length*TT.length); rows.forEach((q,i)=>{ const z=G.SIT.state(S,q),k=Math.round(Math.max(1,q.hp)*2)/2,d=q.dmg||3,Q=S['A'+k+'|'+d]||(S['A'+k+'|'+d]=TT.map(t=>W.press(S,t,k,d))); const r=G.ARC.real(S,z,q.f,Q,16,0); r.forEach((v,t)=>out[i*TT.length+t]=v) }); return out }
+// every part of the body and shield: each real flight moved to every distance where it would hit, by the height it hits at.
+// Returns [flight, height, sideways speed, vertical speed, share of distances, ...working frames per way of pressing]
+const ST=['digital','zps','adt49','adt94'],SH=[60,50,40,30,20,10];
+async function slides(c,post,rows){ const S=G.SS&&G.SS[c]||((G.SS||(G.SS={}))[c]=await W.load(c)); S.place(0); const all=G.GRID.POST[post](S),n=all.length,pick=(n<=4?all:[0,1,2,3].map(i=>all[Math.floor((i+.5)*n/4)])),o=[]; rows.forEach((q,i)=>{ const dm=q.dmg||3,Q=S['S'+dm]||(S['S'+dm]=ST.flatMap(t=>SH.map(h=>W.press(S,t,h,dm)))); for(const e of pick) for(const p of G.ARC.slide(S,e,q.f,Q,16)) if(p.n>.05) o.push([i,p.y,p.vx,p.vy,p.n,...p.w.map(v=>v/p.n)]) }); return Float32Array.from(o.flat()) }
+G.ARCS={arcs,TT,slides,ST,SH};
 })(self);
 // A real moment played by any character, from the recorded frames before the press and not just the last one: what they did for up to 70 frames, how they moved, the stick after the press.
 // The same character gets the recording itself. Another character does the same things in the same order, with their own animations, speeds and slides.
