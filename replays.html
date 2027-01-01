@@ -4,195 +4,113 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Would Z-Powershield have worked?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="page.css?v=820d86fa">
 <style>
-:root{ color-scheme:light;
-  --page:#f4f4f2; --surface:#ffffff; --ink:#191919; --ink2:#666666; --line:#dddddb; --soft:#efefed;
-  --ps:#257de0; --ps-ink:#ffffff; --block:#c9c9c6; --block-ink:#191919; --hit:#dc3c3d; --hit-ink:#ffffff; --nana:#6a4ce2; --nana-ink:#ffffff;
-  --body:#3a3a3a; --bubble:#257de0; --shield:#8a8a86; --laser:#dc3c3d; --focus:#191919; --t0:#0072b2; --t1:#e69f00; --t2:#008a63; --t3:#cf7fae }
-@media (prefers-color-scheme:dark){ :root{ color-scheme:dark;
-  --page:#111111; --surface:#191919; --ink:#efefef; --ink2:#a3a3a3; --line:#343434; --soft:#262626;
-  --ps:#338ced; --ps-ink:#0b0b0b; --block:#4a4a4a; --block-ink:#efefef; --hit:#dc3c3d; --hit-ink:#ffffff; --nana:#9887ef; --nana-ink:#0b0b0b;
-  --body:#d6d6d6; --bubble:#338ced; --shield:#9c9c9c; --laser:#eb6263; --focus:#efefef; --t0:#2a8fd0; --t1:#d28e05; --t2:#08875f; --t3:#d07fac } }
-*{ box-sizing:border-box }
-body{ margin:0; background:var(--page); color:var(--ink); font:15px/1.45 "Segoe UI",system-ui,sans-serif }
-main{ max-width:1480px; margin:0 auto; padding:20px 20px 60px }
-h1{ font-size:22px; margin:0; font-weight:650 } h2{ font-size:16px; margin:0 0 2px; font-weight:650 }
-p{ margin:0 } .sub{ color:var(--ink2); font-size:14px; max-width:78ch }
-header{ margin-bottom:16px }
-.card{ background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:14px }
-.controls{ display:flex; flex-wrap:wrap; gap:12px 18px; align-items:flex-end }
-.controls label,.field{ display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--ink2) }
-select,input[type=number]{ font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:7px; padding:6px 8px; height:36px }
-input[type=number]{ width:84px }
-.seg{ display:flex; border:1px solid var(--line); border-radius:7px; overflow:hidden; height:36px }
-.seg button{ border:0; background:var(--surface); color:var(--ink); font:inherit; padding:0 12px; cursor:pointer; border-right:1px solid var(--line) }
-.seg button:last-child{ border-right:0 } .seg button[aria-pressed=true]{ background:var(--ink); color:var(--surface) }
-button:focus-visible,select:focus-visible,input:focus-visible,td:focus-visible{ outline:2px solid var(--focus); outline-offset:1px }
-  .top{ display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px }
-canvas{ display:block; width:100%; height:400px; border-radius:7px; background:var(--surface) }
-.play{ display:flex; gap:8px; align-items:center; margin-top:10px }
-.play button{ font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:7px; height:34px; min-width:38px; padding:0 10px; cursor:pointer }
-.play input{ flex:1; accent-color:var(--ink); min-width:60px }
-.play output{ font-variant-numeric:tabular-nums; color:var(--ink2); font-size:13px; min-width:200px; text-align:right }
-.verdict{ font-size:26px; font-weight:650; line-height:1.2; margin:2px 0 6px } .verdict i{ display:inline-block; width:14px; height:14px; border-radius:4px; margin-right:8px; vertical-align:1px }
-dl{ margin:12px 0 0; display:grid; grid-template-columns:auto 1fr; gap:5px 12px; font-size:14px } dt{ color:var(--ink2) } dd{ margin:0; text-align:right; font-variant-numeric:tabular-nums }
-.legend{ display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; color:var(--ink2); margin:8px 0 10px } .legend[hidden]{ display:none } .legend span{ display:inline-flex; align-items:center; gap:6px }
-.legend b{ display:inline-grid; place-items:center; width:20px; height:18px; border-radius:4px; font-size:12px; font-weight:600 }
-.mapwrap{ overflow:auto; max-height:560px; margin-top:6px } table{ border-collapse:separate; border-spacing:2px; font-size:12px; font-variant-numeric:tabular-nums }
-th{ font-weight:400; color:var(--ink2); text-align:right; padding:0 6px 0 0; white-space:nowrap } thead th{ text-align:center; padding:0 0 3px; position:sticky; top:0; background:var(--surface); z-index:1 }
-td{ width:22px; min-width:22px; height:19px; text-align:center; border-radius:4px; cursor:pointer; font-size:11px; font-weight:600; background:var(--soft); color:var(--ink2) }
-td.e{ background:transparent; cursor:default } td.n{ background:transparent; color:var(--ink); font-weight:400; width:auto; min-width:34px; cursor:default }
-.P{ background:var(--ps); color:var(--ps-ink) } .S{ background:var(--block); color:var(--block-ink) } .H{ background:var(--hit); color:var(--hit-ink) } .N{ background:var(--nana); color:var(--nana-ink) }
-tr.sel th{ color:var(--ink); font-weight:650 } td.sel{ outline:2px solid var(--focus); outline-offset:0 }
-#tip{ position:fixed; pointer-events:none; background:var(--ink); color:var(--surface); font-size:13px; padding:6px 9px; border-radius:7px; max-width:280px; display:none; z-index:5 }
-.head{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:10px }
-details{ font-size:14px } details li{ margin:4px 0 } summary{ cursor:pointer; font-weight:650 }
-#err,.oops{ color:var(--hit); font-size:14px }
-@media (max-width:900px){ .top{ grid-template-columns:1fr } canvas{ height:300px } .play output{ min-width:0 } }
-@media (max-width:560px){ .seg{ height:auto; min-height:36px } .seg button{ padding:6px 8px; min-height:36px } main{ padding:14px 12px 40px } .play{ flex-wrap:wrap } .play output{ width:100%; text-align:left } }
-
-.drop{ display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center } .btn{ display:inline-flex; align-items:center; font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:7px; height:36px; padding:0 14px; cursor:pointer } .btn.main{ background:var(--ink); color:var(--surface); border-color:var(--ink) } .btn:disabled{ opacity:.45; cursor:default }
-.btn input{ position:absolute; opacity:0; width:1px; height:1px } .btn:focus-within,.btn:focus-visible,#rows tr:focus-visible{ outline:2px solid var(--focus); outline-offset:1px }
-.track{ height:6px; background:var(--soft); border-radius:3px; overflow:hidden; margin:12px 0 6px } #bar{ height:100%; width:0; background:var(--ps) }
-.stats{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:12px } .stats b{ display:block; font-size:28px; font-weight:650; line-height:1.15 } .stats span{ font-size:14px; color:var(--ink2) }
-.split{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px } .split canvas{ height:300px; border:1px solid var(--line) } .split p{ font-size:14px; font-weight:650; margin-bottom:6px; min-height:24px }
-.plain{ border-spacing:0; font-size:14px; width:100% } .plain th,.plain td{ all:revert; font:inherit; text-align:left; padding:6px 10px 6px 0; border-bottom:1px solid var(--line); white-space:nowrap } .plain thead th{ position:sticky; top:0; background:var(--surface); color:var(--ink2); font-size:13px; font-weight:400 } .plain tbody th{ font-weight:400 }
-#early{ width:auto } #early td,#early thead th:not(:first-child){ text-align:right; padding-left:20px; font-variant-numeric:tabular-nums } #list-table tbody tr{ cursor:pointer } #list-table tbody tr:hover{ background:var(--soft) } tr.sel td{ background:var(--soft) }
-.tag{ display:inline-block; padding:1px 8px; border-radius:5px; font-size:12px; font-weight:600 } .C{ background:var(--surface); color:var(--ink); border:1px dashed var(--ink2) }
-.wide input[type=text]{ font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:7px; padding:6px 8px; height:36px; width:min(420px,80vw) } [hidden]{ display:none!important }
-.two{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:26px 32px; margin-top:12px } .mapwrap.free{ max-height:none } .chart{ position:relative } .chart svg{ display:block; font-size:12px } .chart text{ fill:var(--ink2); font-variant-numeric:tabular-nums }
-.chart .grid{ stroke:var(--line); opacity:.6 } .chart .axis{ stroke:var(--line) } .chart .band{ fill:var(--soft) } .chart polyline{ fill:none; stroke-width:2; stroke-linejoin:round; stroke-linecap:round } .chart circle{ stroke:var(--surface); stroke-width:2 } .chart .hit{ outline:none } .chart .hit rect{ fill:transparent } .chart .cross{ stroke:var(--ink2); opacity:0 } .chart .hit.on .cross{ opacity:.7 } #fchart .hit.on rect{ fill:var(--soft) }
-.legend i{ display:inline-block; border-radius:3px } .legend .ln{ width:18px; height:3px } .legend .sq{ width:12px; height:12px } .key{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px } #tip .tl{ display:flex; align-items:baseline; gap:5px } #tip .tl i{ width:12px; height:3px; border-radius:2px; align-self:center; flex:none }
-.nums{ margin-top:6px } .nums summary{ font-weight:400; color:var(--ink2); font-size:13px } #ftable{ width:auto } #ftable th,#ftable td{ text-align:right; padding:5px 0 5px 22px; font-variant-numeric:tabular-nums } #ftable th:first-child{ text-align:left; padding-left:0 }
-#timing{ table-layout:fixed; min-width:560px } #timing th:first-child{ width:84px } #timing th,#timing td{ text-align:right; padding:6px 5px; font-size:13px; font-variant-numeric:tabular-nums } #timing th:first-child{ text-align:left; padding-left:0 } #timing td.now{ outline:1px solid var(--ink2); outline-offset:-1px; font-weight:650 } #timing td.sum{ font-weight:650 }
-.heat{ background:color-mix(in srgb,var(--ps) calc(var(--v)*.55),transparent)!important } #hmap th,#hmap td{ text-align:right; padding:6px 7px; font-size:13px; font-variant-numeric:tabular-nums; white-space:normal } #hmap tbody th,#hmap thead tr:last-child th:first-child{ text-align:left; padding-left:0; white-space:nowrap } #hmap small{ display:block; font-size:12px; color:var(--ink2) } #hmap td.on,#from td.on{ outline:1px solid var(--ink2); outline-offset:-1px } #hmap thead tr:first-child th,#from thead tr:first-child th{ text-align:center } #hmap .g{ padding-left:14px }
-#from th,#from td{ font-size:13px; font-variant-numeric:tabular-nums; vertical-align:middle } #from th:nth-child(2),#from td:nth-child(2){ text-align:right; padding-right:16px } #from thead tr:last-child th{ white-space:normal } #from{ min-width:560px } #hmap{ min-width:520px } .bar{ display:inline-block; vertical-align:middle; width:calc(100% - 44px); min-width:34px; height:12px; margin-right:6px } .bar i{ display:block; height:100%; border-radius:0 4px 4px 0 } #from td b{ font-weight:400 }
-
-.edit{ margin:10px 0 6px } .edit input[type=number]{ width:92px } .hbt{ font-size:14px } .hbt th small,.wt th small{ display:block; font-size:12px; color:var(--ink2); white-space:nowrap } .hbt td{ text-align:right!important; font-variant-numeric:tabular-nums } .hbt td.hb{ width:100% } .hb span{ display:block; height:12px } .hb i{ display:block; height:100%; min-width:1px; background:var(--shield); border-radius:0 4px 4px 0 } .hbt.dense th,.hbt.dense td{ padding-top:3px; padding-bottom:3px } .hbt.dense th small{ display:inline; margin-left:8px }
-.wt{ table-layout:fixed; min-width:620px; border-spacing:2px } .wt th,.wt td{ text-align:center; padding:7px 4px; border:0; font-size:13px; font-variant-numeric:tabular-nums; border-radius:4px } .wt thead th{ vertical-align:bottom; color:var(--ink) } .wt th:first-child{ width:130px; text-align:left; padding-left:0 } .wt tr.any th,.wt tr.any td{ font-weight:650 } .wt td.on{ outline:1px solid var(--ink2); outline-offset:-1px } .wt td span{ display:flex; gap:5px; align-items:center; justify-content:center } .wt td span i{ width:8px; height:8px; border-radius:50% } #htech{ width:fit-content; max-width:100%; margin:8px 0 12px } #hall{ width:auto } #hall th,#hall td{ text-align:right; padding:5px 0 5px 22px; font-variant-numeric:tabular-nums } #hall th:first-child{ padding-left:0 }
-#strip td{ width:30px; min-width:30px; height:24px; font-size:12px } #strip td.P{ background:var(--ps); color:var(--ps-ink) } #strip td.S{ background:var(--block); color:var(--block-ink) } #strip td.H{ background:var(--hit); color:var(--hit-ink) } #strip th{ min-width:30px }
-nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
-@media (max-width:1240px){ .two{ grid-template-columns:minmax(0,1fr) } }
-@media (max-width:760px){ .stats{ grid-template-columns:repeat(2,minmax(0,1fr)) } .split{ grid-template-columns:1fr } .split canvas{ height:240px } }
+/* the rest is in page.css, which the real replays page has too. The drawings need their colors written out, one set for light and one for dark */
+:root{--page:var(--bg);--surface:var(--bg);--ps:#1f6fc9;--ps-ink:#fff;--block:#c9c9c6;--block-ink:#191919;--hit:#c92f30;--hit-ink:#fff;--body:#3a3a3a;--bubble:#257de0;--shield:#8a8a86;--laser:#dc3c3d;--c-ink:#161616;--c-line:#dcdcd8}
+@media (prefers-color-scheme:dark){:root{--ps:#4a9df0;--ps-ink:#0b0b0b;--block:#4a4a4a;--block-ink:#efefef;--hit:#e5585a;--hit-ink:#0b0b0b;--body:#e6e6e2;--bubble:#338ced;--shield:#8c8c88;--laser:#ef5355;--c-ink:#f2f2f0;--c-line:#3a3a38}}
+[hidden]{display:none!important}
+section.intro{border:0;padding:clamp(20px,3vw,36px) 0 clamp(32px,4vw,52px)}
+.pickers{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:20px 0 0}.pickers select{width:auto}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font:600 15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;cursor:pointer}.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}.btn:focus-within{outline:3px solid var(--t0);outline-offset:2px}
+.meter{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin:18px 0 6px}#bar{height:100%;width:0;background:var(--ink)}
+.bad{color:var(--hit);font-weight:600}.bad:empty{display:none}
+#answer{margin-top:clamp(28px,4vw,44px)}.ask{display:flex;flex-wrap:wrap;gap:12px 14px;max-width:640px}.ask label{flex:1 1 200px}
+.ans{display:grid;grid-template-columns:auto minmax(0,34ch);gap:0 24px;justify-content:start;align-items:center;margin:16px 0 20px}.ans b.big{font-size:clamp(72px,10vw,124px);line-height:1;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.ans p{font-size:20px;line-height:1.35;font-weight:500;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 24px;margin:0 0 18px;max-width:900px}.stats b{display:block;font-size:28px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}.stats span{font-size:14px;color:var(--ink2)}
+.list{overflow:auto;max-height:620px;margin:14px 0 12px}.list table{font-size:13.5px}.list th,.list td{text-align:left;padding:8px 11px 8px 0;white-space:nowrap}.list thead th{position:sticky;top:0;background:var(--bg);z-index:1}.tint .list thead th{background:var(--soft)}.list td:first-child{font-weight:400}.list tbody tr{cursor:pointer}.list tbody tr:hover,.list tr.sel td{background:color-mix(in srgb,var(--ink) 7%,transparent)}.list tr:focus-visible{outline:3px solid var(--t0);outline-offset:-3px}.list .sub{color:var(--ink2);font-size:13px}
+.tag{display:inline-block;padding:1px 8px;border-radius:5px;font-size:13px;font-weight:600}.P{background:var(--ps);color:var(--ps-ink)}.S{background:var(--block);color:var(--block-ink)}.H{background:var(--hit);color:var(--hit-ink)}.C{border:1px dashed var(--ink2)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}.split canvas{display:block;width:100%;height:320px;border:1px solid var(--line);border-radius:8px}.split p{font-size:15px;font-weight:600;margin:0 0 6px;min-height:26px}
+.play{display:flex;gap:8px;align-items:center;margin:12px 0}.play button{min-width:44px;padding:0 12px}.play input{flex:1;min-width:60px}.play output{font-variant-numeric:tabular-nums;color:var(--ink2);font-size:14px;min-width:210px;text-align:right}
+.marks{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink2);margin:8px 0 12px}.marks span{display:inline-flex;align-items:center;gap:7px}.marks b{display:inline-grid;place-items:center;width:22px;height:20px;border-radius:4px;font-size:13px;font-weight:600}.marks b:not([class]):not([style]){background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+#strip{width:auto;border-collapse:separate;border-spacing:3px}#strip th,#strip td{border:0;padding:0;text-align:center;font-size:13px}#strip th:first-child{text-align:left;padding-right:12px;white-space:nowrap}#strip td{width:38px;min-width:38px;height:32px;border-radius:5px;font-weight:600;background:color-mix(in srgb,var(--ink) 9%,transparent);cursor:pointer}#strip td.P{background:var(--ps)}#strip td.S{background:var(--block)}#strip td.H{background:var(--hit)}#strip td.sel{outline:3px solid var(--ink);outline-offset:-1px}
+.side{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end;margin:14px 0}.side select,.side input{width:auto}.side input[type=text]{display:block;width:min(420px,80vw);height:44px;margin-top:4px;padding:0 10px;font:500 16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1fr)}.split canvas{height:260px}.play{flex-wrap:wrap}.play output{min-width:0;width:100%;text-align:left}.ans{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<main>
-<header>
-  <nav><a href="index.html">Powershield simulator</a></nav>
+<nav class="wrap" aria-label="Pages"><a href="index.html">Simulator</a><a href="replays.html" aria-current="page">Your replays</a></nav>
+<section class="intro"><div class="wrap">
   <h1>Would Z-Powershield have worked?</h1>
-  <p id="bad" role="alert" hidden style="color:var(--hit);font-weight:600;max-width:60ch">The page's other files are missing. If you downloaded it, unpack the whole folder first.</p>
-  <p class="sub">Finds powershield attempts against projectiles in Slippi replays, then plays each one again with a normal press, a Z-powershield (ZPS), ADT 49 or ADT 94, on the same frame and up to 5 frames earlier or later. Nothing leaves this computer.</p>
-</header>
-<section class="card">
-  <div class="drop"><label class="btn main">Choose a folder<input type="file" id="folder" webkitdirectory multiple></label><label class="btn">Choose replays or zips<input type="file" id="files" accept=".slp,.zip" multiple></label><span class="sub">or drop them anywhere on this page</span><button class="btn" id="stop" hidden>Stop</button></div>
-  <div class="controls" style="margin-top:12px"><label>Look for <select id="only"><option value="">every projectile</option><option value="55">Falco's lasers only (faster)</option></select></label></div>
-  <div id="prog" hidden><div class="track"><div id="bar"></div></div><p class="sub" id="ptext" role="status"></p></div>
-  <p id="err" role="alert"></p>
-</section>
+  <p id="bad" class="bad" role="alert" hidden>The page's other files are missing. If you downloaded it, unpack the whole folder first.</p>
+  <p>Finds powershield attempts against projectiles in Slippi replays, then plays each one again with a normal press, a Z-Powershield (ZPS), ADT 49 or ADT 94, on the same frame and on the frames around it. Your replays stay on this computer.</p>
+  <div class="pickers"><label class="btn main">Choose a folder<input type="file" id="folder" webkitdirectory multiple></label><label class="btn">Choose replays or zips<input type="file" id="files" accept=".slp,.zip" multiple></label><label>Look for<select id="only"><option value="">every projectile</option><option value="55">Falco's lasers only (faster)</option></select></label><button id="stop" hidden>Stop</button></div>
+  <p class="note" style="margin-top:10px">You can also drop them anywhere on this page.</p>
+  <div id="prog" hidden><div class="meter"><div id="bar"></div></div><p class="note" id="ptext" role="status"></p></div>
+  <p id="err" class="bad" role="alert"></p>
+  <div id="answer" hidden>
+    <div class="ask"><label>What happened<select class="fr" id="fr"><option value="failed">It failed</option><option value="worked">It worked</option><option value="all">Either</option></select></label>
+      <label>Pressed as<select class="fk" id="fk"><option value="normal">Normal powershield</option><option value="zps">ZPS, both buttons on the same frame</option><option value="fz">Failed ZPS, buttons on different frames</option><option value="tries">Every ZPS try</option><option value="adt">Every ADT</option><option value="late">ADT, clicked too late</option><option value="any">Every kind</option><optgroup label="ADT by shield value"></optgroup></select></label></div>
+    <div class="ans"><b class="big" id="py">…</b><p id="anssay"></p></div>
+    <div class="stats"><div><b id="nf"></b><span id="nfl"></span></div><div><b id="ny"></b><span>ZPS works (<span id="pyy"></span>)</span></div><div><b id="nn"></b><span>ZPS fails (<span id="pn"></span>)</span></div><div><b id="nc"></b><span>can't say (<span id="pc"></span>)</span></div></div>
+    <p class="note" id="oddsnote"></p>
+    <p id="alsoSay"></p>
+    <p style="margin:0"><a href="#attempts">See every attempt and play it back</a></p>
+  </div>
+</div></section>
 <div id="results" hidden>
-<section class="card controls" aria-label="Filters">
-  <label title="Nobody can see what a player meant to do, so each press has a likelihood of being a real powershield attempt">Count presses <select id="fm"><option value="odds">by attempt likelihood</option><option value="likely">likely attempts only (50%+)</option><option value="all">all the same</option></select></label>
-  <label>Defender <select id="who"></select></label><label>Character <select id="fc"></select></label>
-  <label>Projectile <select id="fp"></select></label><label>It arrived <select id="fj"><option value="99">any time after the press</option><option value="1">within 1 frame</option><option value="2">within 2 frames</option><option value="4">within 4 frames</option></select></label>
-  <label>Laser height <select id="fh"></select></label>
-  <label title="When Falco fast fell on the jump the laser came from. Only for lasers from a short hop">Falco's fast fall <select id="ff"></select></label>
-  <label>Pressed as <select id="fk"><option value="normal">Normal powershield</option><option value="zps">Z-Powershield, both buttons on the same frame</option><option value="fz">Failed ZPS, buttons on different frames</option><option value="tries">Every ZPS try</option><option value="adt">Every ADT</option><option value="late">ADT, clicked too late</option><option value="any">Every kind</option><optgroup label="ADT by shield value" id="adts"></optgroup></select></label>
-  <label title="What the defender was doing on the frame before the press">Pressed from <select id="fd"></select></label>
-  <label>Result <select id="fr"><option value="failed">Failed</option><option value="worked">Reflected</option><option value="all">Both</option></select></label>
-  <label>Show <select id="fv"><option value="">every answer</option><option value="yes">ZPS works</option><option value="no">ZPS fails</option><option value="unsure">can't say for ZPS</option><option value="a49">ADT 49 works</option><option value="b49">ADT 49 fails</option><option value="a94">ADT 94 works</option><option value="b94">ADT 94 fails</option><option value="other">only other timings work</option><option value="none">nothing works at any timing</option></select></label>
-  <label>Sort by <select id="fs"><option value="new">newest first</option><option value="up">laser height, lowest first</option><option value="down">laser height, highest first</option><option value="sure">most likely attempts first</option><option value="unsure">least likely attempts first</option></select></label>
-</section>
-<section class="card">
-  <div class="stats"><div><b id="nf"></b><span id="nfl"></span></div><div><b id="ny"></b><span>ZPS works (<span id="py"></span>)</span></div><div><b id="nn"></b><span>ZPS fails (<span id="pn"></span>)</span></div><div><b id="nc"></b><span>can't say (<span id="pc"></span>)</span></div></div>
-  <p class="sub" id="odds" style="margin-bottom:6px"></p>
-  <p class="sub" id="also" style="margin-bottom:10px"></p>
-</section>
-<section class="card"><details id="breakdown" open><summary>Breakdown</summary>
-  <div class="two">
-  <div><h2>Which presses would have reflected it?</h2>
-    <p class="sub">Share of the attempts above that reflect if only the trigger moved. Minus is earlier than the real press, plus is later. For ADT, the light press is on that frame and the click is one frame after it.</p>
-    <div class="legend" id="tkey"></div><div class="mapwrap free"><div id="tchart" class="chart"></div><table class="plain" id="timing"></table></div></div>
-  <div><h2>How many frames would have worked?</h2>
-    <p class="sub">Share of attempts where at least that many of those 11 frames reflect.</p>
-    <div class="legend" id="fkey"></div><div id="fchart" class="chart"></div><details class="nums"><summary>Show as a table</summary><div class="mapwrap free"><table class="plain" id="ftable"></table></div></details></div>
-  <div><h2>By laser height</h2>
-    <p class="sub">Falco's lasers only. Groups with fewer than 10 attempts are left without color. You can move the groups under "Falco's short hop lasers".</p>
-    <p class="sub" id="hnone" hidden style="margin-top:10px">None of the attempts above are against Falco's lasers.</p><div class="mapwrap free"><table class="plain" id="hmap"></table></div></div>
-  <div><h2>By what the player was doing</h2>
-    <p class="sub">What they were in the middle of on the frame before the press. Forward is toward the projectile, backward is away from it. Attempts here are failed and successful ones together.</p>
-    <div class="mapwrap free"><table class="plain" id="from"></table></div></div>
+<div class="first"><div class="wrap">
+  <div class="lead">
+    <h2>How much bigger is the ZPS window in these replays?</h2>
+    <b class="big" id="ratio">…</b>
+    <fieldset class="seg" id="vsSeg"></fieldset>
+    <fieldset class="seg" id="leadSeg"></fieldset>
+    <p id="say"></p>
+    <p id="rough"></p>
   </div>
-  <h2 style="margin-top:22px">By when it arrived</h2><p class="sub" style="margin-bottom:4px">Other presses on the same frame as the real one.</p>
-  <div class="mapwrap"><table class="plain" id="early"></table></div>
-</details></section>
-<section class="card"><details id="hops" open><summary>Falco's short hop lasers</summary>
-  <p class="sub" id="hsay" style="margin-top:8px"></p>
-  <div id="hbox">
-  <div class="two">
-  <div><h2>How high they were</h2>
-    <p class="sub">Measured from the floor. There is no agreed meaning of low, mid and high, so you can move the groups. The laser heights on the rest of this page follow, and this browser remembers them.</p>
-    <div class="controls edit" id="hcut"></div><table class="plain hbt" id="hhigh"></table><details class="nums"><summary>Show all 47 heights</summary><div class="mapwrap free"><table class="plain" id="hall"></table></div></details></div>
-  <div><h2>When they were fired</h2>
-    <p class="sub">By the frame B was pressed on. Frame 1 is Falco's first frame in the air, and the laser comes out 12 frames after the press. You can move these groups too.</p>
-    <div class="controls edit" id="tcut"></div><table class="plain hbt" id="hwhen"></table></div>
-  <div><h2>How high they were for the character</h2>
-    <p class="sub" id="hfitsay"></p><table class="plain hbt" id="hfit" style="margin-top:8px"></table></div>
-  <div><h2>Frame by frame</h2>
-    <p class="sub" id="hfast"></p><table class="plain hbt dense" id="hframe" style="margin-top:8px"></table></div>
+  <div class="live">
+    <h2>Average working frames</h2>
+    <p class="note">How many different frames you could have pressed on and still reflected the projectile.</p>
+    <div class="bars" id="bars"></div>
+    <p class="note" id="based" style="margin-top:14px"></p>
   </div>
-  <div id="hfall" style="margin-top:22px"></div>
-  <h2 style="margin-top:22px">Average window by what the player was doing</h2>
-  <p class="sub" id="hwin"></p>
-  <div class="seg" id="htech" role="group" aria-label="Technique"></div>
-  <div class="legend" id="hkey" hidden></div>
-  <div class="two" style="margin-top:0">
-  <div><h2>By laser height</h2><div class="mapwrap free"><table class="plain wt" id="htabH"></table></div></div>
-  <div><h2>By laser timing</h2><div class="mapwrap free"><table class="plain wt" id="htabT"></table></div></div>
-  </div></div>
-</details></section>
-<section class="card"><details id="catch" open><summary>How many of his lasers would one press catch?</summary>
-  <div id="catchBox" style="margin-top:8px;--cvh:36px"></div>
-</details></section>
-<section class="card" id="detail" hidden>
-  <h2 id="dt"></h2><p class="sub" id="ds"></p><p class="sub" id="dodds" style="margin-bottom:10px"></p>
+</div></div>
+<div id="parts"></div>
+<section id="detail" hidden><div class="wrap">
+  <h2 id="dt"></h2><p id="ds"></p><p class="note" id="dodds"></p>
   <div class="split"><div><p id="va"></p><canvas id="ca" role="img" aria-label="The real press"></canvas></div><div><p id="vb"></p><canvas id="cb" role="img" aria-label="Another press"></canvas></div></div>
   <div class="play"><button id="play">Play</button><button id="prev" aria-label="Back one frame">&#8249;</button><button id="next" aria-label="Forward one frame">&#8250;</button><input type="range" id="scrub" min="0" value="0" aria-label="Frame"><output id="ft"></output></div>
-  <div class="legend"><span><b style="background:var(--laser)"></b>Projectile hitboxes</span><span><b style="background:var(--bubble)"></b>Reflect bubble</span><span><b style="background:var(--shield)"></b>Shield</span><span><b style="border:1px solid var(--body)"></b>Hurtboxes</span></div>
-  <p id="why" style="max-width:78ch;margin-bottom:10px"></p>
-  <h2>Try another press</h2>
-  <p class="sub" style="margin-bottom:4px">Pick a square to see it on the right. Minus is earlier than the real press, plus is later. For ADT, that is the frame of the light press.</p>
-  <div class="mapwrap"><table id="strip"></table></div>
-  <div class="legend"><span><b class="P">P</b>Powershield</span><span><b class="S">S</b>Shielded</span><span><b class="H">H</b>Hit</span><span><b>R</b>Becomes a roll</span><span><b>X</b>No shield comes out</span><span><b>&middot;</b>Missed</span><span><b>?</b>Can't say</span></div>
-  <div class="controls" style="margin-bottom:12px"><label>Another ADT value (43 to 140) <input type="number" id="own" min="43" max="140" step="1" placeholder="none"></label></div>
-  <button class="btn" id="save">Save this moment with Z-Powershield, for Slippi</button>
-  <p id="soops" class="oops" role="alert"></p>
-</section>
-<section class="card">
-  <div class="head"><div><h2>Every attempt</h2><p class="sub" id="rc"></p></div><button class="btn" id="csv">Save as spreadsheet (.csv)</button></div>
-  <p id="oops" class="oops" role="alert"></p>
-  <div class="mapwrap"><table class="plain" id="list-table"><thead><tr><th scope="col">Replay</th><th scope="col">Match time</th><th scope="col">Defender</th><th scope="col">Character</th><th scope="col">Pressed as</th><th scope="col">Pressed from</th><th scope="col">Projectile</th><th scope="col">Laser height</th><th scope="col" title="How likely it was a real powershield attempt">Likelihood</th><th scope="col">What happened</th><th scope="col">ZPS on the same frame</th><th scope="col">ADT 49</th><th scope="col">ADT 94</th></tr></thead><tbody id="rows"></tbody></table></div>
-  <button class="btn" id="more" style="margin-top:10px" hidden>Show 200 more</button>
-</section>
-<section class="card"><details><summary>Save a playback list for Slippi Dolphin</summary><p class="sub" style="margin:8px 0">Makes a list of the attempts shown above (up to 500), each starting 1.5 seconds before the press. A web page can't see where your replays are stored, so type the folder that contains the folder you picked. If you picked single replays, type the folder they are in. Replays inside a zip are left out, because Dolphin can't open them there.</p><div class="controls wide"><label>Folder <input type="text" id="base" placeholder="C:\Users\you\Documents"></label><button class="btn" id="list">Save playback list</button></div><p class="sub" id="lnote" role="status"></p></details></section>
+  <div class="marks"><span><b style="background:var(--laser)"></b>Projectile hitboxes</span><span><b style="background:var(--bubble)"></b>Reflect bubble</span><span><b style="background:var(--shield)"></b>Shield</span><span><b style="border:1px solid var(--body)"></b>Hurtboxes</span></div>
+  <p id="why"></p>
+  <h3>Try another press</h3>
+  <p class="note">Pick a square to see it on the right. Minus is earlier than the real press, plus is later. For ADT, that is the frame of the light press.</p>
+  <div class="scroll"><table id="strip"></table></div>
+  <div class="marks"><span><b class="P">P</b>Powershield</span><span><b class="S">S</b>Shielded</span><span><b class="H">H</b>Hit</span><span><b>R</b>Becomes a roll</span><span><b>X</b>No shield comes out</span><span><b>&middot;</b>Missed</span><span><b>?</b>Can't say</span></div>
+  <div class="side"><label>Another ADT value (43 to 140)<input type="number" id="own" min="43" max="140" step="1" placeholder="none"></label><button id="save">Save this moment with Z-Powershield, for Slippi</button></div>
+  <p id="soops" class="bad" role="alert"></p>
+</div></section>
+<section id="attempts" class="tint"><div class="wrap">
+  <h2>Every attempt</h2><p id="rc"></p>
+  <div class="side"><label>What happened<select class="fr"><option value="failed">It failed</option><option value="worked">It worked</option><option value="all">Either</option></select></label>
+    <label>Pressed as<select class="fk"><option value="normal">Normal powershield</option><option value="zps">ZPS, both buttons on the same frame</option><option value="fz">Failed ZPS, buttons on different frames</option><option value="tries">Every ZPS try</option><option value="adt">Every ADT</option><option value="late">ADT, clicked too late</option><option value="any">Every kind</option><optgroup label="ADT by shield value"></optgroup></select></label>
+    <label>Show<select id="fv"><option value="">every answer</option><option value="yes">ZPS works</option><option value="no">ZPS fails</option><option value="unsure">can't say for ZPS</option><option value="a49">ADT 49 works</option><option value="b49">ADT 49 fails</option><option value="a94">ADT 94 works</option><option value="b94">ADT 94 fails</option><option value="other">only other timings work</option><option value="none">nothing works at any timing</option></select></label>
+    <label>Sort by<select id="fs"><option value="new">newest first</option><option value="up">laser height, lowest first</option><option value="down">laser height, highest first</option><option value="sure">most likely attempts first</option><option value="unsure">least likely attempts first</option></select></label>
+    <button id="csv">Save as spreadsheet (.csv)</button></div>
+  <p class="note">Pick an attempt to play it back. The list follows every choice on this page.</p>
+  <p id="oops" class="bad" role="alert"></p>
+  <div class="list"><table id="list-table"><thead><tr><th scope="col">Replay</th><th scope="col">Match time</th><th scope="col">Defender</th><th scope="col">Character</th><th scope="col">Pressed as</th><th scope="col">What happened</th><th scope="col">ZPS on the same frame</th><th scope="col">ADT 49</th><th scope="col">ADT 94</th><th scope="col" title="How likely it was a real powershield attempt">Likelihood</th><th scope="col">Defender was</th><th scope="col">Projectile</th><th scope="col">Laser height</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <button id="morerows" hidden>Show 200 more</button>
+  <details style="margin-top:26px"><summary>Save a playback list for Slippi Dolphin</summary><p>Makes a list of the attempts shown above (up to 500), each starting 1.5 seconds before the press. A web page can't see where your replays are stored, so type the folder that contains the folder you picked. If you picked single replays, type the folder they are in. Replays inside a zip are left out, because Dolphin can't open them there.</p><div class="side"><label>Folder<input type="text" id="base" placeholder="C:\Users\you\Documents"></label><button id="list">Save playback list</button></div><p class="note" id="lnote" role="status"></p></details>
+</div></section>
 </div>
-<section class="card"><details><summary>What the answers mean, and what is not covered</summary><ul>
-  <li><b>The four presses:</b> normal is a full shoulder press. Z-powershield (ZPS) holds A, then presses Z and the shoulder button together. ADT is a light press, then a full press one frame later. The number after it is how far the trigger was down on the light press, from 43 to 140.</li>
+<section><div class="wrap"><details class="fold"><summary><h2>What the answers mean, and what is not covered</h2></summary><ul>
+  <li><b>The four presses:</b> normal is a full shoulder press. Z-Powershield (ZPS) holds A, then presses Z and the shoulder button together. ADT is a light press, then a full press one frame later. The number after it is how far the trigger was down on the light press, from 43 to 140.</li>
   <li><b>Late ADT</b> is the same idea with the full press too late to count, so it can never reflect.</li>
   <li><b>Only the trigger moves.</b> For every other press and timing, the player's movement, stick and buttons stay as they were in the match. Inputs from the first 10 frames after contact are kept too, since nobody can react that fast. That includes jumps, rolls, dodges and dropping through a platform.</li>
   <li><b>Failed ZPS</b> is a ZPS try that missed the input: A was held, but Z and the shoulder button landed 1 to 6 frames apart, in either order. The game turns that into a normal press or an ADT, so it is judged on the frame of whichever button came first. "Z 1 late" means Z came one frame after the shoulder button.</li>
   <li><b>Failed</b> means the shield blocked the projectile, it glanced off, or the player got hit. Early presses count too when the shield was already down again by the time the projectile hit. Presses made after the hit are left out, because no technique could have saved them.</li>
-  <li><b>Attempt likelihood:</b> nobody can see what a player meant to do, so each press gets a chance of being a real powershield attempt instead of an ordinary shield. It goes by how early the press was, when that Falco usually fires after jumping, whether there were 16 frames to react, how the player's other presses in that game line up with contact, the kind of press, what they were doing and how far away the attacker was. Numbers on this page count each press by that chance, unless you change "Count presses". Presses under half a percent are not listed.</li>
+  <li><b>Attempt likelihood:</b> nobody can see what a player meant to do, so each press gets a chance of being a real powershield attempt instead of an ordinary shield. It goes by how early the press was, when that Falco usually fires after jumping, whether there were 16 frames to react, how the player's other presses in that game line up with contact, the kind of press, what they were doing and how far away the attacker was. Numbers on this page count each press by that chance, unless you change "Presses counted". Presses under a quarter of a percent are not listed.</li>
   <li><b>Two kinds of presses are known.</b> Every ZPS try counts in full, even when the input failed. A light shield with no click and no Z is an ordinary shield and is never listed. The likelihood compares every other press with those ordinary shields. It learns nothing from the ZPS tries, because hardly anyone uses ZPS and nearly all of them came from one player.</li>
   <li>Attempts are counted the same way as on <a href="https://swizssbm.github.io/melee-powershield-data/matches.html">the real replays page</a>. Against Falco's lasers the likelihood was learned from about 11,900 presses in replays with player names, against everything else from about 130,000 presses in ranked matches. It is an estimate, and boomerangs and Fox's lasers are the hardest to judge. Against slower projectiles it goes by when they touch a normal shield.</li>
-  <li><b>Why that page can still show a lower number:</b> it starts with Falco's lasers only, and it counts the ZPS input as landing 95% of the time. This page starts with every projectile and a perfect input.</li>
   <li><b>The same replay counts once,</b> even if there is a copy of it under another name or inside a zip.</li>
   <li><b>Singles only.</b> With two opponents, a shield may be meant for the other one, so doubles and other games that aren't one against one are left out.</li>
-  <li><b>Pressed from</b> is what the defender was doing on the frame before the press. Dashing or running forward means toward the projectile, and backward means away from it. Landing includes landing with an aerial. "Other" is anything rare: getting hit, rolls, techs, getting up, and standing on an edge.</li>
-  <li><b>Laser heights</b> are measured from the ground under the defender, when the laser gets there. Lasers fired from slopes, platforms or full hops go in the height type they fall in. Anything under the lowest short-hop laser (4.49 units) or over the highest (20.75) has its own group.</li>
-  <li><b>Falco's short hop lasers</b> counts every laser fired in the replays you added, whether or not anybody shielded. It follows the choices for defender and character, and the windows also follow "Count presses". A laser counts when Falco jumped off a floor with a short hop and the laser flew at one of the 47 heights that allows. The windows only try the 11 timings from 5 frames earlier to 5 later, so a few working frames outside those can be missed.</li>
-  <li><b>Can't say</b> means the simulator could not reproduce the real press, so its other answers can't be trusted either.</li>
-  <li><b>Too close</b> is counted with those. It means the answer would flip if the projectile were 0.0005 units away from where it was (0.005 for anything that isn't a laser). Both are very rare.</li>
+  <li><b>What the defender was doing</b> is taken from the frame before the press. Dashes and runs are toward the projectile or away from it. Landing includes landing with an aerial. "Other" is anything rare: getting hit, rolls, techs, getting up, and standing on an edge. The real replays page leaves those, attacks, grabs, stopping a run and dropping shield out.</li>
+  <li><b>Laser heights</b> are measured from the ground under the defender. Lasers fired from slopes, platforms or full hops go in the height type they fall in. Anything under the lowest short hop laser (4.49 units) or over the highest (20.75) has its own group.</li>
+  <li><b>Falco's short hop lasers</b> starts with every laser fired in the replays you added, whether or not anybody shielded. The real replays page only has the ones people shielded against, and you can switch to that here too. A laser counts when Falco jumped off a floor with a short hop and the laser flew at one of the 47 heights that allows.</li>
+  <li><b>Can't say</b> means the simulator could not reproduce the real press, so its other answers can't be trusted either. Those presses are in the numbers at the top and in the list, but not in the charts.</li>
+  <li><b>Too close</b> is counted with those at the top. It means the answer would flip if the projectile were 0.0005 units away from where it was (0.005 for anything that isn't a laser). The charts go with the simulator's answer there. Both are very rare.</li>
   <li><b>Bursts:</b> bombs and eggs that blow up on the floor can be shielded but never reflected.</li>
   <li>Covered: Falco's and Fox's lasers, fireballs, pills, Kirby's cutter, both Links' bombs, boomerangs and arrows, PK Fire, Yoshi's eggs, Thunder Jolt before it lands, Samus's bombs, missiles and Charge Shot, turnips, ice blocks, Blizzard and Game &amp; Watch's sausage.</li>
   <li>Not covered yet: Sheik's needles, Shadow Ball, Thunder Jolt along the ground, Thunder, PK Thunder, Din's Fire, Bowser's flame, Toad, items other than turnips, projectiles copied by Kirby, and anything thrown by a teammate.</li>
@@ -200,9 +118,10 @@ nav{ font-size:14px; margin-bottom:8px } nav a{ color:var(--ink) }
   <li>Yoshi is not covered. For Ice Climbers only Popo is checked, and attempts where Nana got to the projectile first are left out.</li>
   <li><b>Playback</b> starts up to 10 frames before the press and stops when the projectile makes contact. To see what happens next, save the moment and watch it in Slippi.</li>
   <li>"Save this moment with..." makes a short copy of the replay with that press in it. Everything up to the contact is real. After that the recorded inputs no longer match, so ignore what follows.</li>
-</ul></details></section>
-</main>
-<script src="js/engine.js?v=643b5b62"></script><script src="js/sim.js?v=1e8b59eb"></script><script src="js/trial.js?v=c59951db"></script><script src="data/common.js?v=09b47605"></script><script src="js/heights.js?v=5147cf54"></script><script src="js/items.js?v=b3c1830d"></script><script src="js/mods.js?v=6d31119e"></script><script src="js/slp.js?v=daa99c01"></script><script src="js/shots.js?v=0c92fb7a"></script><script src="js/fits.js?v=32b49230"></script><script src="js/likely.js?v=3bb64555"></script><script src="js/replay.js?v=08eff793"></script><script src="js/shift.js?v=62942e22"></script><script src="js/drift.js?v=49a955aa"></script><script src="js/fast.js?v=056d0b9d"></script><script src="js/coverage.js?v=4a0c592d"></script><script src="js/zip.js?v=f866f2aa"></script><script src="js/breakdown.js?v=c80990b3"></script><script src="js/fallview.js?v=7f32eaed"></script><script src="js/hops.js?v=3c2e2f08"></script><script src="js/coverview.js?v=de7a04c1"></script><script src="js/catches.js?v=4913598a"></script><script src="js/disc.js?v=e08cb378"></script><script src="js/setup.js?v=73e7fcab" data-then="js/replays.js?v=7a1c9870"></script>
+</ul><h3>How the numbers were worked out</h3><ul id="how"></ul></details></div></section>
+<div class="wrap" id="foot"></div>
+<div id="tip"></div>
+<script src="js/engine.js?v=643b5b62"></script><script src="js/sim.js?v=1e8b59eb"></script><script src="js/trial.js?v=c59951db"></script><script src="data/common.js?v=09b47605"></script><script src="js/heights.js?v=5147cf54"></script><script src="js/items.js?v=b3c1830d"></script><script src="js/mods.js?v=6d31119e"></script><script src="js/slp.js?v=daa99c01"></script><script src="js/shots.js?v=0c92fb7a"></script><script src="js/fits.js?v=fb9ea829"></script><script src="js/likely.js?v=3bb64555"></script><script src="js/replay.js?v=08eff793"></script><script src="js/shift.js?v=62942e22"></script><script src="js/drift.js?v=49a955aa"></script><script src="js/fast.js?v=ed329f41"></script><script src="js/coverage.js?v=4a0c592d"></script><script src="js/rooms.js?v=f044c8f7"></script><script src="js/zip.js?v=f866f2aa"></script><script src="js/shared.js?v=1546de96"></script><script src="js/fallview.js?v=7f32eaed"></script><script src="js/coverview.js?v=de7a04c1"></script><script src="js/matchview.js?v=81128b98"></script><script src="js/catches.js?v=df957136"></script><script src="js/disc.js?v=e08cb378"></script><script src="js/setup.js?v=cafdd567" data-then="js/replays.js?v=a79c2f3a"></script>
 <script>if(!window.PSREADY) document.getElementById('bad').hidden=false</script>
 </body>
 </html>
